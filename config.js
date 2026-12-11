@@ -3,7 +3,7 @@
 window.DNSALUD_BRAND = {
   name:  'Netymedia',
   web:   'https://www.netymedia.com',
-  email: 'compras@netymedia.com',   // correo de contacto que se muestra al público
+  email: 'dnsalud@netymedia.com',   // correo de contacto que se muestra al público
   phone: '',                        // p. ej. '976 000 000' (vacío = no se muestra)
   city:  'Zaragoza',
   logo:  '',                        // logo en blanco junto a index.html, p. ej. 'logo-netymedia-blanco.svg' (vacío = texto)

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="robots" content="noindex,nofollow">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-NlIPViALwvNXrUbl8O/kOrXWVcQzqr8tRsN7x5eIDMk=' 'sha256-I0pPc5FdkNkyLPvpiExeaiDyDk7Z2LPmMKU5Mm2kt+0='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: https:; connect-src 'self' https://cloudflare-dns.com https://dns.google; form-action 'self'; base-uri 'none'; object-src 'none'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-NlIPViALwvNXrUbl8O/kOrXWVcQzqr8tRsN7x5eIDMk=' 'sha256-RqCQ1vlXquQTBjJjSO2dtw+nCBDmgqpxbpLoITMbvMU='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: https:; connect-src 'self' https://cloudflare-dns.com https://dns.google; form-action 'self'; base-uri 'none'; object-src 'none'; upgrade-insecure-requests">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>DNSalud · Revisión DNS</title>
 <meta name="description" content="DNSalud revisa gratis los DNS de tu dominio: MX, SPF, DKIM, DMARC, MTA-STS, TLS-RPT, DNSSEC y CAA. Te dice qué está mal, qué falta y qué registro exacto añadir.">
@@ -40,8 +40,8 @@ header.top .wrap{display:flex;align-items:center;gap:12px;justify-content:space-
 .brand svg{width:30px;height:30px}
 .top small{opacity:.85;font-size:14px}
 .hero{background:var(--paper);border-bottom:1px solid var(--rule)}
-.hero h1{font-size:clamp(32px,4.6vw,52px);max-width:18ch}
-.hero p.lead{font-size:17px;color:var(--mute);max-width:62ch;margin:14px 0 22px}
+.hero h1{font-size:clamp(32px,4.6vw,52px)}.hero h1 span{display:block}.hero h1 span+span{color:var(--teal);margin-top:.18em}
+.hero p.lead{font-size:17px;color:var(--mute);max-width:62ch;margin:24px 0 22px}
 form.q{display:flex;gap:10px;flex-wrap:wrap;max-width:720px}
 form.q input{flex:1 1 260px;font:16px Inter,sans-serif;padding:0 16px;height:52px;border:1.5px solid var(--rule);border-radius:10px;background:var(--bg);color:var(--ink)}
 form.q input:focus-visible,button:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
@@ -67,9 +67,15 @@ details.adv input{width:100%;font:16px Inter,sans-serif;padding:10px 12px;border
 .tally div{background:var(--bg);padding:12px 14px}
 .tally b{display:block;font:400 30px/1 "Libre Caslon Text",serif}
 .tally span{font-size:13px;color:var(--mute)}
+.tally.on .t-ok{background:var(--okbg)}.tally.on .t-ok b,.tally.on .t-ok span{color:var(--ok)}
+.tally.on .t-warn{background:var(--warnbg)}.tally.on .t-warn b,.tally.on .t-warn span{color:var(--warn)}
+.tally.on .t-bad{background:var(--badbg)}.tally.on .t-bad b,.tally.on .t-bad span{color:var(--bad)}
+.tally.on .t-info{background:var(--infobg)}
+.tally.on span{font-weight:600}
+.tally.on div.zero{background:var(--bg)}.tally.on div.zero b,.tally.on div.zero span{color:var(--mute);font-weight:400}
 .actions{display:flex;gap:10px;flex-wrap:wrap}
-section.grp{margin-top:8px}
-section.grp>h2{font-size:clamp(24px,2.6vw,32px);padding-bottom:10px;border-bottom:2px solid var(--ink);margin-bottom:0}
+section.grp{margin-top:48px}
+section.grp>h2,.learn h2{font-size:clamp(28px,3.2vw,40px);color:var(--teal);background:var(--paper);padding:16px 20px 14px;border-bottom:3px solid var(--teal);border-radius:10px 10px 0 0;margin-bottom:0}
 .row{display:grid;grid-template-columns:112px minmax(0,1fr);gap:16px;padding:18px 0;border-bottom:1px solid var(--rule)}
 .pill{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;padding:4px 10px;border-radius:99px;white-space:nowrap;align-self:start;justify-self:start}
 .pill::before{content:"";width:8px;height:8px;border-radius:50%;background:currentColor}
@@ -104,7 +110,7 @@ details.what summary::before{content:"?";display:inline-grid;place-items:center;
 details.what[open] summary::before{content:"–"}
 details.what div{border-left:3px solid var(--teal);padding:4px 0 4px 14px;margin:4px 0 6px;color:var(--ink);max-width:75ch}
 details.what a{font-weight:600;color:var(--teal)}
-.learn{margin-top:40px}.learn h2{font-size:clamp(24px,2.6vw,32px);padding-bottom:10px;border-bottom:2px solid var(--ink)}
+.learn{margin-top:56px}
 .learn .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px;margin-top:16px}
 .learn .cards a{display:block;border:1px solid var(--rule);border-radius:12px;padding:14px 16px;text-decoration:none;color:var(--ink)}
 .learn .cards a:hover{border-color:var(--teal)}
@@ -134,7 +140,7 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
 </div></header>
 
 <div class="hero band"><div class="wrap">
-  <h1>¿Tu dominio está sano? Revísalo en diez segundos.</h1>
+  <h1><span>¿Tu dominio está sano?</span> <span>Revísalo en diez segundos.</span></h1>
   <p class="lead">Escribe tu dominio y DNSalud comprueba MX, SPF, DKIM, DMARC, MTA-STS, TLS-RPT, DNSSEC y CAA. Te dice qué está mal, qué falta y el registro exacto que tienes que añadir para que nadie suplante tu correo.</p>
   <form class="q" id="f" autocomplete="off">
     <label for="d" class="hidden">Dominio</label>
@@ -166,10 +172,10 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
       <h2 id="stitle">Introduce un dominio para empezar la revisión.</h2>
       <p id="stext">Consultamos los registros públicos del DNS en tiempo real. No necesitas acceso a tu panel ni dar ninguna contraseña.</p>
       <div class="tally" id="tally">
-        <div><b id="nok">–</b><span>Correctos</span></div>
-        <div><b id="nwarn">–</b><span>Mejorables</span></div>
-        <div><b id="nbad">–</b><span>Incorrectos o faltan</span></div>
-        <div><b id="ninfo">–</b><span>Informativos</span></div>
+        <div class="t-ok"><b id="nok">–</b><span>Correctos</span></div>
+        <div class="t-warn"><b id="nwarn">–</b><span>Mejorables</span></div>
+        <div class="t-bad"><b id="nbad">–</b><span>Incorrectos o faltan</span></div>
+        <div class="t-info"><b id="ninfo">–</b><span>Informativos</span></div>
       </div>
       <div class="actions hidden" id="acts">
         <button class="ghost" id="cpRep" type="button">Copiar informe</button>
@@ -496,7 +502,7 @@ async function analyze(domain,extraSel){
 //LOGIC-END
 
 if(typeof document!=='undefined'){
-  const BRAND=Object.assign({name:'Netymedia',web:'https://www.netymedia.com',email:'compras@netymedia.com',phone:'',city:'Zaragoza',logo:'',legalUrl:'',privacyUrl:''},window.DNSALUD_BRAND||{});
+  const BRAND=Object.assign({name:'Netymedia',web:'https://www.netymedia.com',email:'dnsalud@netymedia.com',phone:'',city:'Zaragoza',logo:'',legalUrl:'',privacyUrl:''},window.DNSALUD_BRAND||{});
   const $=id=>document.getElementById(id);
   const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const GUIDE={"ns-soa": {"nav": "NS y SOA", "short": "Los registros NS indican qué servidores guardan la «agenda» DNS de tu dominio. El SOA es la ficha técnica de esa zona: quién la administra, su número de versión y cuánto tiempo se guardan las respuestas."}, "mx": {"nav": "MX", "short": "El MX (Mail eXchanger) indica a qué servidores hay que entregar los correos dirigidos a tu dominio. Sin MX correcto, el correo que te envían rebota o se pierde."}, "spf": {"nav": "SPF", "short": "El SPF es una lista pública de los servidores autorizados a enviar correo con tu dominio. Los servidores de destino la consultan para decidir si un mensaje es legítimo o sospechoso."}, "dkim": {"nav": "DKIM", "short": "DKIM firma criptográficamente cada correo que envías. El destinatario comprueba la firma con una clave pública publicada en tu DNS y sabe que el mensaje es tuyo y no se ha alterado."}, "dmarc": {"nav": "DMARC", "short": "DMARC une SPF y DKIM con el remitente que ve el usuario y dice a los servidores qué hacer con los correos falsos que usan tu dominio: nada, enviarlos a spam o rechazarlos. Además te manda informes."}, "mta-sts": {"nav": "MTA-STS", "short": "MTA-STS obliga a los servidores que te envían correo a usar una conexión cifrada y verificada. Sin él, un atacante en la red podría forzar que tu correo viaje sin cifrar."}, "tls-rpt": {"nav": "TLS-RPT", "short": "TLS-RPT pide a los demás servidores que te envíen un informe diario cuando tengan problemas para entregarte correo cifrado. Es la alarma que acompaña a MTA-STS."}, "bimi": {"nav": "BIMI", "short": "BIMI permite que tu logotipo aparezca junto a tus correos en Gmail, Apple Mail o Yahoo. Es opcional y solo funciona si tu DMARC ya está en quarantine o reject."}, "dnssec": {"nav": "DNSSEC", "short": "DNSSEC firma las respuestas de tu DNS para que nadie pueda falsificarlas y desviar a tus visitantes o tu correo. Se activa en tu proveedor DNS y se completa con un registro DS en el registrador."}, "caa": {"nav": "CAA", "short": "El CAA es una lista blanca de las autoridades de certificación que pueden emitir certificados SSL para tu dominio. Evita que alguien consiga un certificado válido a tu nombre en otra autoridad."}};
@@ -535,7 +541,7 @@ if(typeof document!=='undefined'){
   function render(r){
     last=r;renderSeal(r);
     const cnt=k=>r.checks.filter(c=>c.st===k).length;
-    $('nok').textContent=cnt('ok');$('nwarn').textContent=cnt('warn');$('nbad').textContent=cnt('bad');$('ninfo').textContent=cnt('info');
+    for(const k of ['ok','warn','bad','info']){const n=cnt(k),e=$('n'+k);e.textContent=n;e.parentNode.classList.toggle('zero',!n)}$('tally').classList.add('on');
     $('sdom').textContent=r.domain;
     const bad=cnt('bad'),warn=cnt('warn');
     $('stitle').textContent=bad?`${bad} problema${bad>1?'s':''} que corregir${warn?` y ${warn} mejora${warn>1?'s':''} recomendada${warn>1?'s':''}`:''}.`:warn?`Bien configurado, con ${warn} mejora${warn>1?'s':''} recomendada${warn>1?'s':''}.`:'Todo en orden. Dominio sano.';
@@ -575,7 +581,7 @@ if(typeof document!=='undefined'){
     if(!d){err.textContent='Escribe un dominio válido, por ejemplo: tudominio.es';err.style.display='block';return}
     $('d').value=d;$('go').disabled=true;$('go').textContent='Analizando…';
     $('sdom').textContent=d;$('cta').innerHTML='';$('disc').classList.add('hidden');$('stitle').textContent='Revisando registros…';$('stext').textContent='Consultando NS, MX, SPF, DKIM, DMARC, MTA-STS, DNSSEC y CAA.';
-    renderSeal(null);renderSheet(null);$('fixgrp').classList.add('hidden');
+    renderSeal(null);renderSheet(null);$('fixgrp').classList.add('hidden');$('tally').classList.remove('on');for(const k of ['ok','warn','bad','info'])$('n'+k).textContent='–';
     try{history.replaceState(null,'','?d='+encodeURIComponent(d))}catch(e){}
     try{
       cache.clear();
