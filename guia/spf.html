@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-F5jUNoKZrDUg+OI2JRreiYTxwAPHXD1wytT/gvSWONw=' 'sha256-NlIPViALwvNXrUbl8O/kOrXWVcQzqr8tRsN7x5eIDMk='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: https:; connect-src 'self' https://cloudflare-dns.com https://dns.google; form-action 'self'; base-uri 'none'; object-src 'none'; upgrade-insecure-requests">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SPF: qué servidores pueden enviar correo en tu nombre · DNSalud</title>
+<meta name="description" content="Guía completa de SPF: sintaxis, mecanismos, calificadores, el límite de 10 consultas DNS y cómo escribir un SPF correcto.">
+<meta property="og:title" content="SPF: qué servidores pueden enviar correo en tu nombre">
+<meta property="og:description" content="Guía completa de SPF: sintaxis, mecanismos, calificadores, el límite de 10 consultas DNS y cómo escribir un SPF correcto.">
+<meta property="og:type" content="article">
+<meta name="theme-color" content="#0b5d63">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%230b5d63'/%3E%3Cpath d='M20 33l8 8 16-18' stroke='white' stroke-width='6' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Text:wght@400;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: manual técnico claro, en castellano llano, con analogías.
+   IDEA: la ficha técnica de un manual de referencia, hermana de la hoja de inspección del analizador.
+   PICTURE: el bloque «En resumen» y los ejemplos de registro reales, como fichas.
+   COLOUR and TYPE: blanco, tinta, verde azulado #0b5d63; Libre Caslon para títulos, Inter para texto.
+   LAYOUT: cabecera de marca, título y resumen, índice de secciones, texto a 72ch con índice lateral de guías. */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0d1416);--paper:light-dark(#f6f7f6,#121c1e);--ink:light-dark(#14161a,#e4ebeb);
+--mute:light-dark(#5b6267,#93a2a4);--rule:light-dark(#d9dcdc,#24363a);--teal:light-dark(#0b5d63,#62b9bf);--teal-bg:light-dark(#e3f0f0,#0f2a2d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere;font:14px/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+p code,li code,td code{background:var(--paper);border:1px solid var(--rule);border-radius:4px;padding:0 4px}
+html{scroll-padding-top:24px}
+h1,h2{font-family:"Libre Caslon Text",Georgia,serif;font-weight:400;line-height:1.1;text-wrap:balance;margin:0}
+a{color:var(--teal)}
+header.top{background:#0b5d63;color:#fff;padding:14px max(5vw,16px)}
+header.top .wrap{display:flex;align-items:center;gap:10px 20px;justify-content:space-between;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:19px;color:#fff;text-decoration:none}
+.brand svg{width:30px;height:30px}
+.topnav{display:flex;align-items:center;gap:18px;flex-wrap:wrap;font-size:15px}
+.topnav a{color:#fff;text-decoration:none;padding:8px 0}.topnav a:hover{text-decoration:underline}
+.by{display:flex;align-items:center;gap:8px;color:#fff;text-decoration:none;font-size:14px;opacity:.95}
+.by img{height:24px;width:auto;display:block}.wm{font:700 17px/1 Inter,sans-serif;letter-spacing:-.02em}
+.hero{background:var(--paper);border-bottom:1px solid var(--rule)}
+.crumbs{font-size:14px;color:var(--mute);margin-bottom:14px}.crumbs a{color:var(--mute)}
+.hero h1{font-size:clamp(32px,4.4vw,50px);max-width:22ch}
+.lead{font-size:18px;color:var(--mute);max-width:66ch;margin:14px 0 0}
+.resumen{margin-top:24px;background:var(--bg);border:1px solid var(--rule);border-left:4px solid #0b5d63;border-radius:10px;padding:16px 20px;max-width:820px}
+.resumen strong{font-size:14px;color:var(--teal)}
+.resumen ul{margin:6px 0 0;padding-left:20px}.resumen li{margin:4px 0}
+.toc{display:flex;gap:6px 18px;flex-wrap:wrap;font-size:15px;margin-top:20px}
+.toc a{text-decoration:none;padding:6px 0;font-weight:500}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 240px;gap:56px;align-items:start}
+article{max-width:760px}
+article section{padding-top:8px;margin-bottom:34px}
+article h2{font-size:clamp(25px,2.6vw,32px);margin:0 0 12px;padding-bottom:8px;border-bottom:1px solid var(--rule)}
+article li{margin:6px 0}
+.code{position:relative;margin:16px 0;background:var(--paper);border:1px solid var(--rule);border-radius:10px}
+.code .cl{display:block;font-size:13px;color:var(--mute);padding:10px 14px 0;font-weight:500}
+.code pre{margin:0;padding:10px 14px 14px;padding-right:90px}
+.copy{position:absolute;top:8px;right:8px;font:600 13px Inter,sans-serif;height:36px;min-width:44px;padding:0 12px;border:0;border-radius:8px;background:var(--teal-bg);color:var(--teal);cursor:pointer}
+.copy:focus-visible,a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+table{width:100%;border-collapse:collapse;font-size:15px;margin:14px 0}
+th{text-align:left;font-weight:600;font-size:13px;color:var(--mute);border-bottom:2px solid var(--ink);padding:8px 10px}
+td{border-bottom:1px solid var(--rule);padding:10px;vertical-align:top}
+td:first-child{white-space:nowrap}
+.tip{background:var(--teal-bg);border-radius:10px;padding:14px 18px;font-size:16px}
+.note{font-size:14px;color:var(--mute)}
+aside.side{position:sticky;top:24px;font-size:15px}
+aside.side strong{display:block;font-size:13px;color:var(--mute);margin-bottom:6px}
+aside.side a{display:block;padding:7px 10px;border-radius:8px;text-decoration:none;color:var(--ink)}
+aside.side a:hover{background:var(--paper)}aside.side a.on{background:var(--teal-bg);color:var(--teal);font-weight:600}
+.refs{font-size:15px}
+.btnc{display:inline-flex;align-items:center;min-height:48px;padding:0 20px;border-radius:10px;background:#0b5d63;color:#fff;text-decoration:none;font-weight:600;margin-top:10px}
+.pn{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:10px 0 0}
+.pn a{display:block;border:1px solid var(--rule);border-radius:10px;padding:12px 16px;text-decoration:none}
+.pn a span{display:block;font-size:13px;color:var(--mute)}.pn a b{font-weight:600}
+.pn a.n{text-align:right}
+.cta{background:#0b5d63;color:#fff;border-radius:14px;padding:clamp(20px,3vw,32px);margin-top:20px}
+.cta h2{color:#fff;font-size:clamp(24px,2.8vw,32px);border:0;padding:0}
+.cta p{opacity:.9;margin:8px 0 16px}
+.cta form{display:flex;gap:10px;flex-wrap:wrap}
+.cta input{flex:1 1 220px;font:16px Inter,sans-serif;height:52px;padding:0 16px;border:0;border-radius:10px}
+.cta button{font:600 16px Inter,sans-serif;height:52px;padding:0 22px;border-radius:10px;border:1.5px solid #fff;background:#fff;color:#0b5d63;cursor:pointer}
+.cta small{display:block;margin-top:12px;opacity:.85;font-size:14px}.cta small a{color:#fff}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px;margin:8px 0 40px}
+.cards a{display:block;border:1px solid var(--rule);border-radius:12px;padding:18px;text-decoration:none;color:var(--ink);background:var(--bg)}
+.cards a:hover{border-color:var(--teal)}
+.cards b{display:block;font:400 22px/1.15 "Libre Caslon Text",Georgia,serif;color:var(--teal);margin-bottom:6px}
+.cards span{font-size:15px;color:var(--mute)}
+footer{border-top:1px solid var(--rule);color:var(--mute);font-size:14px}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:99px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none}.toast.on{opacity:1}
+@media(max-width:900px){.layout{grid-template-columns:minmax(0,1fr)}aside.side{position:static}aside.side nav{display:flex;flex-wrap:wrap;gap:4px}}
+@media(max-width:600px){body{font-size:16px}.pn{grid-template-columns:1fr}.pn a.n{text-align:left}
+table{font-size:13px}td:first-child{white-space:normal}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-7em;white-space:normal;color:var(--mute);font-weight:500}.stack td:empty{display:none}}
+@media(prefers-reduced-motion:reduce){.toast{transition:none}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a class="brand" href="../"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="29" fill="none" stroke="#fff" stroke-width="4"/><path d="M20 33l8 8 16-18" stroke="#fff" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>DNSalud</a>
+  <nav class="topnav"><a href="../">Analizar dominio</a><a href="./">Guías</a><a class="by" data-brand-link href="#" rel="noopener"><span>por</span><span id="byLogo"></span></a></nav>
+</div></header>
+
+<div class="hero band"><div class="wrap">
+  <div class="crumbs"><a href="../">DNSalud</a> › <a href="./">Guías</a> › SPF</div>
+  <h1>SPF: qué servidores pueden enviar correo en tu nombre</h1>
+  <p class="lead">El SPF es una lista pública de los servidores autorizados a enviar correo con tu dominio. Los servidores de destino la consultan para decidir si un mensaje es legítimo o sospechoso.</p>
+  <div class="resumen"><strong>En resumen</strong><ul><li>Un único registro TXT que empieza por <code>v=spf1</code> y termina en <code>~all</code> o <code>-all</code>.</li><li>Como máximo 10 consultas DNS (includes, a, mx…); si te pasas, el SPF falla entero.</li><li>SPF valida el remitente técnico (Return-Path), no el «De:» que ve el usuario: para eso está DMARC.</li></ul></div>
+  <nav class="toc scroll" aria-label="En esta página"><a href="#que-es">Qué es el SPF</a><a href="#sintaxis">Mecanismos y calificadores</a><a href="#limite">El límite de 10 consultas DNS</a><a href="#reglas">Reglas de oro</a><a href="#limites-spf">Lo que SPF no hace</a><a href="#proveedores">Includes de los proveedores habituales</a><a href="#dnsalud">Cómo lo revisa DNSalud</a><a href="#referencias">Referencias</a></nav>
+</div></div>
+<main class="band"><div class="wrap layout">
+  <article><section id="que-es"><h2>Qué es el SPF</h2><p><strong>SPF</strong> (<em>Sender Policy Framework</em>) es un registro TXT en tu dominio que enumera qué servidores pueden enviar correo en su nombre. Cuando llega un mensaje, el servidor receptor mira la IP que lo entrega, consulta tu SPF y comprueba si está en la lista.</p><p>Piensa en la lista de personas autorizadas en la portería de un edificio: si el repartidor no aparece, el portero desconfía. Lo que hace con él depende de lo que diga el final del SPF (<code>-all</code> o <code>~all</code>) y, sobre todo, de tu política DMARC.</p><div class="code"><span class="cl">Ejemplo: Google Workspace + un servidor propio</span><pre><code>v=spf1 include:_spf.google.com ip4:203.0.113.25 ~all</code></pre><button class="copy" type="button" data-copy="v=spf1 include:_spf.google.com ip4:203.0.113.25 ~all">Copiar</button></div></section><section id="sintaxis"><h2>Mecanismos y calificadores</h2><p>El SPF se lee de izquierda a derecha y se detiene en la primera coincidencia. Cada término es un <strong>mecanismo</strong>, que puede ir precedido de un <strong>calificador</strong>:</p><div class="scroll"><table class="stack"><thead><tr><th>Mecanismo</th><th>Qué autoriza</th><th>Gasta consulta DNS</th></tr></thead><tbody><tr><td><code>ip4:</code> / <code>ip6:</code></td><td>Una IP o un rango (<code>ip4:203.0.113.0/24</code>).</td><td>No</td></tr><tr><td><code>include:</code></td><td>Lo que autorice el SPF de otro dominio (tu proveedor).</td><td>Sí, más las de su SPF</td></tr><tr><td><code>a</code></td><td>Las IP del registro A/AAAA del dominio.</td><td>Sí</td></tr><tr><td><code>mx</code></td><td>Las IP de tus servidores MX.</td><td>Sí</td></tr><tr><td><code>exists:</code></td><td>Uso avanzado con macros.</td><td>Sí</td></tr><tr><td><code>ptr</code></td><td>Desaconsejado por el RFC: lento y poco fiable.</td><td>Sí</td></tr><tr><td><code>redirect=</code></td><td>Usa el SPF de otro dominio en lugar del propio.</td><td>Sí</td></tr><tr><td><code>all</code></td><td>Todo lo demás. Siempre al final.</td><td>No</td></tr></tbody></table></div><div class="scroll"><table class=""><thead><tr><th>Calificador</th><th>Resultado</th><th>Cuándo usarlo</th></tr></thead><tbody><tr><td><code>-all</code></td><td>Fail: no autorizado.</td><td>Cuando tienes claro qué servidores envían.</td></tr><tr><td><code>~all</code></td><td>Softfail: sospechoso.</td><td>Recomendado con DMARC; es DMARC quien decide.</td></tr><tr><td><code>?all</code></td><td>Neutral: sin opinión.</td><td>Nunca: no protege.</td></tr><tr><td><code>+all</code></td><td>Pass: todo el mundo autorizado.</td><td>Jamás: permite a cualquiera suplantarte.</td></tr></tbody></table></div></section><section id="limite"><h2>El límite de 10 consultas DNS</h2><p>Para evitar abusos, el estándar limita a <strong>10</strong> los mecanismos que generan consultas DNS (<code>include</code>, <code>a</code>, <code>mx</code>, <code>ptr</code>, <code>exists</code> y <code>redirect</code>), <strong>contando también los que hay dentro de cada include</strong>. Si se supera, el resultado es <em>permerror</em> y tu SPF deja de valer para todos los correos.</p><p>Ejemplo: <code>include:_spf.google.com</code> cuesta 4 consultas (el include y tres includes internos de Google). Con Microsoft 365, una herramienta de marketing y un CRM es fácil llegar a 10.</p><p><strong>Cómo bajar el número:</strong></p><ul><li>Elimina los includes de servicios que ya no usas.</li><li>Sustituye <code>a</code> y <code>mx</code> por <code>ip4:</code> si las IP son estables.</li><li>Envía el correo de marketing desde un subdominio (p. ej. <code>news.tudominio.es</code>) con su propio SPF.</li><li>Como último recurso, «aplana» el SPF sustituyendo includes por sus IP, sabiendo que habrá que actualizarlo si el proveedor cambia de IP.</li></ul><p>También hay un límite de <strong>2 consultas vacías</strong> (<em>void lookups</em>): includes que apuntan a dominios sin SPF cuentan como error.</p></section><section id="reglas"><h2>Reglas de oro</h2><ul><li><strong>Un único registro SPF por dominio.</strong> Dos registros que empiezan por <code>v=spf1</code> provocan <em>permerror</em>. Si contratas un servicio nuevo, añade su include al SPF existente.</li><li><strong>Siempre termina en <code>all</code></strong> (o en <code>redirect=</code>).</li><li><strong>Cadenas de 255 caracteres.</strong> Un TXT largo se divide en varias cadenas entre comillas que se unen sin espacios; la mayoría de paneles lo hacen solos.</li><li><strong>El tipo de registro SPF (99) está obsoleto:</strong> usa siempre TXT.</li><li><strong>Los subdominios no heredan el SPF.</strong> Si envías desde <code>facturas.tudominio.es</code>, necesita su propio SPF.</li></ul></section><section id="limites-spf"><h2>Lo que SPF no hace</h2><p>SPF comprueba el dominio del <em>Return-Path</em> (el remitente del sobre SMTP), que el usuario no ve. Un estafador puede poner tu dominio en el «De:» visible y usar otro dominio en el Return-Path, y SPF pasaría. Además, el SPF se rompe cuando un correo se reenvía. Por eso SPF solo no basta: necesitas <a href="dkim.html">DKIM</a> y <a href="dmarc.html">DMARC</a>.</p></section><section id="proveedores"><h2>Includes de los proveedores habituales</h2><div class="scroll"><table class="stack"><thead><tr><th>Servicio</th><th>Include</th></tr></thead><tbody><tr><td>Google Workspace</td><td><code>include:_spf.google.com</code></td></tr><tr><td>Microsoft 365</td><td><code>include:spf.protection.outlook.com</code></td></tr><tr><td>OVHcloud</td><td><code>include:mx.ovh.com</code></td></tr><tr><td>IONOS</td><td><code>include:_spf-eu.ionos.com</code> (Europa) · <code>include:_spf-us.ionos.com</code> (EE. UU.)</td></tr><tr><td>Zoho Mail</td><td><code>include:zohomail.com</code>; en el centro de datos europeo, el que muestre su consola (normalmente <code>zohomail.eu</code>; dominios antiguos pueden tener <code>zoho.eu</code>)</td></tr><tr><td>Proton Mail</td><td><code>include:_spf.protonmail.ch</code></td></tr><tr><td>Fastmail</td><td><code>include:spf.messagingengine.com</code></td></tr></tbody></table></div><p class="note">Comprueba siempre el valor vigente en la documentación del proveedor.</p></section><section id="dnsalud"><h2>Cómo lo revisa DNSalud</h2><p>Buscamos los TXT que empiezan por <code>v=spf1</code>, avisamos si hay más de uno, recorremos todos los includes y redirects contando las consultas DNS, detectamos includes rotos, el uso de <code>ptr</code>, el calificador final y si falta el include de tu proveedor de correo. Si hay que corregirlo, proponemos el registro ya reescrito.</p></section><section id="referencias"><h2>Referencias</h2><ul class="refs"><li><a href="https://www.rfc-editor.org/rfc/rfc7208" rel="noopener">RFC 7208 · Sender Policy Framework (SPF)</a></li><li><a href="https://support.google.com/a/answer/33786" rel="noopener">Google Workspace: configurar SPF</a></li><li><a href="https://learn.microsoft.com/es-es/defender-office-365/email-authentication-spf-configure" rel="noopener">Microsoft 365: configurar SPF</a></li><li><a href="https://docs.ovhcloud.com/es/guides/web-cloud/domains/dns-zone-spf" rel="noopener">OVHcloud: registro SPF</a></li><li><a href="https://www.ionos.co.uk/help/domains/configuring-mail-servers-and-other-related-records/using-ionos-spf-to-improve-email-delivery/" rel="noopener">IONOS: SPF</a></li><li><a href="https://www.zoho.com/mail/help/adminconsole/spf-configuration.html" rel="noopener">Zoho Mail: SPF</a></li><li><a href="https://proton.me/support/anti-spoofing-custom-domain" rel="noopener">Proton Mail: SPF, DKIM y DMARC</a></li></ul></section><nav class="pn" aria-label="Otras guías"><a href="mx.html"><span>Anterior</span><b>MX</b></a><a class="n" href="dkim.html"><span>Siguiente</span><b>DKIM</b></a></nav><aside class="cta" aria-label="Analiza tu dominio">
+  <h2>Comprueba tu dominio ahora</h2>
+  <p>DNSalud revisa todos estos registros en segundos y te dice exactamente qué tienes que corregir.</p>
+  <form id="qf"><label for="qd" style="position:absolute;left:-9999px">Dominio</label><input id="qd" maxlength="253" placeholder="tudominio.es" autocapitalize="off" spellcheck="false" inputmode="url"><button type="submit">Analizar</button></form>
+  <small>¿Prefieres que lo hagamos nosotros? En <a data-brand-link href="#" data-brand-name rel="noopener">Netymedia</a> lo configuramos por ti. <span id="brandContact"></span></small>
+</aside></article>
+  <aside class="side"><strong>Todas las guías</strong><nav><a href="./">Conceptos básicos</a><a href="ns-soa.html">NS y SOA</a><a href="mx.html">MX</a><a href="spf.html" class="on" aria-current="page">SPF</a><a href="dkim.html">DKIM</a><a href="dmarc.html">DMARC</a><a href="mta-sts.html">MTA-STS</a><a href="tls-rpt.html">TLS-RPT</a><a href="bimi.html">BIMI</a><a href="dnssec.html">DNSSEC</a><a href="caa.html">CAA</a></nav></aside>
+</div></main>
+<footer class="band"><div class="wrap">
+  <p><strong>DNSalud</strong> es un servicio gratuito de <a data-brand-link href="#" data-brand-name rel="noopener">Netymedia</a>. La información es orientativa: confirma siempre los valores concretos en la documentación de tu proveedor antes de cambiar tu DNS.</p>
+  <p><a href="../aviso/">Aviso y descargo de responsabilidad</a><span class="legal-ext"></span></p>
+</div></footer>
+<div class="toast" id="toast" role="status"></div>
+<script src="../config.js"></script>
+<script>
+{
+const B=Object.assign({name:'Netymedia',web:'https://www.netymedia.com',email:'',phone:'',city:'',logo:'',legalUrl:'',privacyUrl:''},window.DNSALUD_BRAND||{});
+const safeUrl=u=>{u=String(u||'').trim();if(/^https?:\/\/[^\s"'<>]+$/i.test(u))return u;if(/^[a-z0-9._\/-]+$/i.test(u)&&!u.includes('..'))return u;return ''};
+B.web=safeUrl(B.web)||'#';B.legalUrl=safeUrl(B.legalUrl);B.privacyUrl=safeUrl(B.privacyUrl);B.logo=safeUrl(B.logo);
+B.phone=String(B.phone||'').replace(/[^0-9+ ]/g,'').slice(0,20);B.email=/^[^\s@<>"']{1,64}@[a-z0-9.-]{1,190}$/i.test(B.email||'')?B.email:'';
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+for(const a of document.querySelectorAll('[data-brand-link]'))a.href=B.web;
+const L=document.getElementById('byLogo');
+if(L){if(B.logo){const im=new Image();im.src=(/^(https?:)?\//.test(B.logo)?'':'../')+B.logo;im.alt=B.name;L.appendChild(im)}else L.innerHTML='<span class="wm">'+esc(B.name.toLowerCase())+'</span>'}
+for(const e of document.querySelectorAll('[data-brand-name]'))e.textContent=B.name;
+const c=document.getElementById('brandContact');
+const lx=[B.legalUrl&&['Aviso legal',B.legalUrl],B.privacyUrl&&['Política de privacidad',B.privacyUrl]].filter(Boolean);
+for(const e of document.querySelectorAll('.legal-ext'))e.innerHTML=lx.map(([t,u])=>' · <a href="'+esc(u)+'" rel="noopener">'+t+' de '+esc(B.name)+'</a>').join('');
+const ll=document.getElementById('legalLinks');if(ll)ll.innerHTML=lx.length?'Consulta también su '+lx.map(([t,u])=>'<a href="'+esc(u)+'" rel="noopener">'+t.toLowerCase()+'</a>').join(' y ')+'.':'';
+if(c)c.textContent=[B.email&&('Escríbenos a '+B.email),B.phone&&('llámanos al '+B.phone)].filter(Boolean).join(' o ')+(B.email||B.phone?'.':'');
+for(const e of document.querySelectorAll('[data-legal]')){const v=String(B[e.dataset.legal]||'').trim();e.textContent=v||'[completar en config.js]'}
+const t=document.getElementById('toast');
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-copy]');if(!b)return;
+  try{await navigator.clipboard.writeText(b.dataset.copy);t.textContent='Copiado'}catch(_){t.textContent='No se pudo copiar'}
+  t.classList.add('on');setTimeout(()=>t.classList.remove('on'),1600)});
+const f=document.getElementById('qf');
+if(f)f.addEventListener('submit',e=>{e.preventDefault();const v=document.getElementById('qd').value.trim();if(v)location.href='../?d='+encodeURIComponent(v)});
+}
+</script>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</body></html>

@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' ; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: https:; connect-src 'self' https://cloudflare-dns.com https://dns.google; form-action 'self'; base-uri 'none'; object-src 'none'; upgrade-insecure-requests">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Informe de corrección DNS · DNSalud</title>
+<meta name="description" content="Recibe un informe PDF personalizado con todos los cambios que tienes que hacer en el DNS de tu dominio, explicados paso a paso para tu proveedor.">
+<meta name="theme-color" content="#0b5d63">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%230b5d63'/%3E%3Cpath d='M20 33l8 8 16-18' stroke='white' stroke-width='6' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Text:wght@400;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="contratar.css">
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a class="brand" href="../"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="29" fill="none" stroke="#fff" stroke-width="4"/><path d="M20 33l8 8 16-18" stroke="#fff" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>DNSalud</a>
+  <nav class="topnav"><a href="../">Analizar dominio</a><a href="../guia/">Guías DNS</a><a class="by" data-brand-link href="#" rel="noopener"><span>por</span><span id="byLogo"></span></a></nav>
+</div></header>
+
+<div class="hero band"><div class="wrap hero-grid">
+  <div>
+    <p class="kicker">Informe de corrección DNS personalizado</p>
+    <h1>Todo lo que tienes que cambiar en tu DNS, explicado paso a paso.</h1>
+    <p class="lead">Analizamos tu dominio y te entregamos al momento un informe en PDF con cada registro que falta o está mal, el valor exacto que tienes que poner y cómo hacerlo en tu proveedor. Para que tu correo llegue a la bandeja de entrada y nadie pueda suplantarte.</p>
+    <div class="price"><b id="precio">50 €</b><span id="precioNota">IVA incluido · pago único</span></div>
+    <ul class="incl">
+      <li>Plan de acción ordenado: qué cambiar primero y qué después.</li>
+      <li>El valor exacto de cada registro (SPF, DKIM, DMARC, MTA-STS, TLS-RPT, CAA, DNSSEC), listo para copiar.</li>
+      <li>Instrucciones para tu proveedor de correo y de DNS, y para tus otros servicios de envío.</li>
+      <li>Calendario para llegar a DMARC en rechazo sin perder correo.</li>
+      <li>Entrega inmediata: descarga directa y copia por correo electrónico.</li>
+    </ul>
+    <p class="note">Es un informe para que apliques los cambios tú o tu informático. Si prefieres que los hagamos nosotros, <a data-brand-link href="#" rel="noopener">escríbenos</a> y te damos presupuesto.</p>
+  </div>
+  <aside class="doc" aria-label="Contenido del informe">
+    <div class="doc-head"><span>DNSalud</span><small>Informe de corrección DNS</small></div>
+    <div class="doc-body">
+      <div class="doc-dom" id="docDom">tudominio.es</div>
+      <div class="doc-row"><i class="seal">C</i><p><b>3 problemas que corregir</b>y 4 mejoras recomendadas</p></div>
+      <ol>
+        <li><span>SPF</span><em class="bad">Incorrecto</em></li>
+        <li><span>DKIM</span><em class="warn">Mejorable</em></li>
+        <li><span>DMARC</span><em class="bad">Falta</em></li>
+        <li><span>TLS-RPT</span><em class="warn">Mejorable</em></li>
+      </ol>
+      <code>_dmarc  TXT  v=DMARC1; p=none; rua=…</code>
+      <small class="doc-foot">Ejemplo ilustrativo del contenido</small>
+    </div>
+  </aside>
+</div></div>
+
+<main class="band"><div class="wrap">
+  <div class="banner hidden" id="bCancel" role="status">Has cancelado el pago: no se ha realizado ningún cargo. Puedes revisar tus datos y volver a intentarlo.</div>
+  <div class="banner warn hidden" id="bOff" role="status">Los pagos todavía no están activados. Escríbenos y te preparamos el informe.</div>
+
+  <form id="f" class="form" novalidate autocomplete="on">
+    <section class="fs">
+      <h2><span>1</span>Tu dominio</h2>
+      <div class="field"><label for="dominio">Dominio que quieres revisar</label>
+        <input id="dominio" name="dominio" maxlength="253" inputmode="url" spellcheck="false" autocapitalize="off" placeholder="tuempresa.es" required>
+        <p class="err" data-for="dominio"></p></div>
+    </section>
+
+    <section class="fs">
+      <h2><span>2</span>Cómo funciona tu correo</h2>
+      <p class="hint">Con estos datos adaptamos las instrucciones a tus proveedores. Si no sabes alguna respuesta, elige «No lo sé».</p>
+      <div class="grid2">
+        <div class="field"><label for="dns_proveedor">¿Dónde gestionas el DNS del dominio?</label>
+          <select id="dns_proveedor" name="dns_proveedor" required>
+            <option value="">Elige una opción</option><option value="ovh">OVHcloud</option><option value="ionos">IONOS</option><option value="cloudflare">Cloudflare</option><option value="dinahosting">Dinahosting</option><option value="arsys">Arsys</option><option value="hostinger">Hostinger</option><option value="godaddy">GoDaddy</option><option value="google_cloud">Google Cloud DNS</option><option value="aws">Amazon Route 53</option><option value="otro">Otro</option><option value="no_se">No lo sé</option>
+          </select><p class="err" data-for="dns_proveedor"></p></div>
+        <div class="field hidden" id="wDnsOtro"><label for="dns_otro">Nombre del proveedor DNS</label><input id="dns_otro" name="dns_otro" maxlength="60"><p class="err" data-for="dns_otro"></p></div>
+        <div class="field"><label for="correo_proveedor">¿Quién te da el correo electrónico?</label>
+          <select id="correo_proveedor" name="correo_proveedor" required>
+            <option value="">Elige una opción</option><option value="google">Google Workspace (Gmail)</option><option value="microsoft">Microsoft 365 (Outlook)</option><option value="ovh">OVHcloud</option><option value="ionos">IONOS</option><option value="zoho">Zoho Mail</option><option value="hosting">El correo de mi hosting</option><option value="otro">Otro</option><option value="no_se">No lo sé</option>
+          </select><p class="err" data-for="correo_proveedor"></p></div>
+        <div class="field hidden" id="wCorreoOtro"><label for="correo_otro">Nombre del proveedor de correo</label><input id="correo_otro" name="correo_otro" maxlength="60"><p class="err" data-for="correo_otro"></p></div>
+      </div>
+      <fieldset class="field"><legend>¿Envías correo con este dominio?</legend>
+        <div class="choices"><label><input type="radio" name="envia_correo" value="si" required> Sí</label><label><input type="radio" name="envia_correo" value="no"> No, solo es para la web</label><label><input type="radio" name="envia_correo" value="no_se"> No lo sé</label></div>
+        <p class="err" data-for="envia_correo"></p></fieldset>
+      <fieldset class="field"><legend>¿Qué otros servicios envían correo con tu dominio? <small>(opcional)</small></legend>
+        <div class="choices">
+          <label><input type="checkbox" name="servicios" value="web"> Formularios de la web</label><label><input type="checkbox" name="servicios" value="tienda"> Tienda online</label><label><input type="checkbox" name="servicios" value="newsletter"> Newsletter o marketing</label><label><input type="checkbox" name="servicios" value="crm"> CRM</label><label><input type="checkbox" name="servicios" value="facturacion"> Programa de facturación</label><label><input type="checkbox" name="servicios" value="soporte"> Atención al cliente</label>
+        </div>
+        <label for="servicios_otros" class="sub">Otros (por ejemplo: Holded, Mailchimp, Shopify)</label><input id="servicios_otros" name="servicios_otros" maxlength="200">
+        <p class="err" data-for="servicios"></p><p class="err" data-for="servicios_otros"></p></fieldset>
+      <div class="grid2">
+        <div class="field"><label for="selectores">Selectores DKIM que conozcas <small>(opcional)</small></label><input id="selectores" name="selectores" maxlength="300" spellcheck="false" autocapitalize="off" placeholder="selector1, google"><p class="err" data-for="selectores"></p></div>
+        <div class="field"><label for="comentarios">¿Algo que debamos saber? <small>(opcional)</small></label><textarea id="comentarios" name="comentarios" maxlength="1000" rows="3" placeholder="Por ejemplo: nuestras facturas llegan a spam"></textarea><p class="err" data-for="comentarios"></p></div>
+      </div>
+      <p class="hint warnhint">Nunca te pediremos contraseñas ni acceso a tus paneles.</p>
+    </section>
+
+    <section class="fs">
+      <h2><span>3</span>Datos de facturación</h2>
+      <fieldset class="field"><legend>Facturar a</legend>
+        <div class="choices"><label><input type="radio" name="tipo" value="empresa" required> Empresa</label><label><input type="radio" name="tipo" value="autonomo"> Autónomo</label><label><input type="radio" name="tipo" value="particular"> Particular</label></div>
+        <p class="err" data-for="tipo"></p></fieldset>
+      <div class="grid2">
+        <div class="field"><label for="nombre" id="lNombre">Razón social o nombre y apellidos</label><input id="nombre" name="nombre" maxlength="120" autocomplete="organization" required><p class="err" data-for="nombre"></p></div>
+        <div class="field"><label for="nif" id="lNif">NIF</label><input id="nif" name="nif" maxlength="12" autocapitalize="characters" spellcheck="false" required><p class="err" data-for="nif"></p></div>
+        <div class="field span2"><label for="direccion">Dirección</label><input id="direccion" name="direccion" maxlength="150" autocomplete="street-address" required><p class="err" data-for="direccion"></p></div>
+        <div class="field"><label for="cp">Código postal</label><input id="cp" name="cp" maxlength="5" inputmode="numeric" autocomplete="postal-code" required><p class="err" data-for="cp"></p></div>
+        <div class="field"><label for="poblacion">Población</label><input id="poblacion" name="poblacion" maxlength="80" autocomplete="address-level2" required><p class="err" data-for="poblacion"></p></div>
+        <div class="field"><label for="provincia">Provincia</label><input id="provincia" name="provincia" maxlength="60" autocomplete="address-level1" required><p class="err" data-for="provincia"></p></div>
+        <div class="field"><label>País</label><input value="España" disabled><p class="hint small">Por ahora facturamos en la península y Baleares.</p></div>
+        <div class="field"><label for="email">Correo electrónico de facturación</label><input id="email" name="email" type="email" maxlength="254" autocomplete="email" required><p class="err" data-for="email"></p></div>
+        <div class="field"><label for="telefono">Teléfono</label><input id="telefono" name="telefono" type="tel" maxlength="20" autocomplete="tel" required><p class="err" data-for="telefono"></p></div>
+      </div>
+    </section>
+
+    <section class="fs">
+      <h2><span>4</span>Persona de contacto</h2>
+      <label class="check"><input type="checkbox" id="contacto_igual" checked><span>El contacto usa el mismo correo y teléfono de facturación</span></label>
+      <div class="grid2">
+        <div class="field" id="wCNombre"><label for="contacto_nombre">Nombre de la persona de contacto</label><input id="contacto_nombre" name="contacto_nombre" maxlength="80" autocomplete="name"><p class="err" data-for="contacto_nombre"></p></div>
+        <div class="field hidden" id="wCEmail"><label for="contacto_email">Correo de contacto</label><input id="contacto_email" name="contacto_email" type="email" maxlength="254"><p class="err" data-for="contacto_email"></p></div>
+        <div class="field hidden" id="wCTel"><label for="contacto_telefono">Teléfono de contacto <small>(opcional)</small></label><input id="contacto_telefono" name="contacto_telefono" type="tel" maxlength="20"><p class="err" data-for="contacto_telefono"></p></div>
+      </div>
+      <div class="hp" aria-hidden="true"><label for="web">No rellenes este campo</label><input id="web" name="web" tabindex="-1" autocomplete="off"></div>
+    </section>
+
+    <section class="fs pay">
+      <h2><span>5</span>Confirmar y pagar</h2>
+      <label class="check"><input type="checkbox" id="acepto_condiciones"><span>He leído y acepto las <a href="../condiciones/" target="_blank" rel="noopener">condiciones de contratación y la información sobre protección de datos</a>.</span></label>
+      <p class="err" data-for="acepto_condiciones"></p>
+      <label class="check"><input type="checkbox" id="acepto_ejecucion"><span>Solicito que el informe se genere y se me entregue inmediatamente tras el pago y reconozco que, una vez entregado, pierdo el derecho de desistimiento.</span></label>
+      <p class="err" data-for="acepto_ejecucion"></p>
+      <label class="check"><input type="checkbox" id="acepto_factura_electronica"><span>Acepto recibir la factura en formato electrónico en el correo de facturación indicado.</span></label>
+      <p class="err" data-for="acepto_factura_electronica"></p>
+      <label class="check"><input type="checkbox" id="acepto_comerciales"><span>Quiero recibir ocasionalmente novedades y ofertas de <span data-brand-name>Netymedia</span> <small>(opcional)</small>.</span></label>
+      <div class="total"><div><span>Total</span><b id="total">50,00 €</b><small id="totalNota">IVA incluido</small></div>
+        <button type="submit" id="pagar">Pagar con tarjeta</button></div>
+      <p class="hint small">El pago se hace en la página segura de Stripe. Nosotros no vemos ni guardamos los datos de tu tarjeta. Al terminar volverás aquí para descargar tu informe.</p>
+      <p class="err general" id="errGeneral" role="alert"></p>
+    </section>
+  </form>
+</div></main>
+
+<footer class="band"><div class="wrap">
+  <p><strong>DNSalud</strong> es un servicio de <a data-brand-link href="#" data-brand-name rel="noopener">Netymedia</a>. <a href="../condiciones/">Condiciones de contratación</a> · <a href="../aviso/">Aviso y descargo de responsabilidad</a><span class="legal-ext"></span></p>
+</div></footer>
+<script src="../config.js"></script>
+<script src="contratar.js"></script>
+</body>
+</html>

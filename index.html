@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-NlIPViALwvNXrUbl8O/kOrXWVcQzqr8tRsN7x5eIDMk=' 'sha256-I0pPc5FdkNkyLPvpiExeaiDyDk7Z2LPmMKU5Mm2kt+0='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: https:; connect-src 'self' https://cloudflare-dns.com https://dns.google; form-action 'self'; base-uri 'none'; object-src 'none'; upgrade-insecure-requests">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DNSalud · Revisión DNS</title>
+<meta name="description" content="DNSalud revisa gratis los DNS de tu dominio: MX, SPF, DKIM, DMARC, MTA-STS, TLS-RPT, DNSSEC y CAA. Te dice qué está mal, qué falta y qué registro exacto añadir.">
+<meta property="og:title" content="DNSalud · ¿Tu dominio está sano?">
+<meta property="og:description" content="Revisa los DNS de tu dominio y protege tu correo frente a suplantaciones en segundos.">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#0b5d63">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%230b5d63'/%3E%3Cpath d='M20 33l8 8 16-18' stroke='white' stroke-width='6' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Text:wght@400;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: clínica y precisa, como un parte de inspección oficial; frases cortas en castellano.
+   IDEA: el certificado de inspección técnica de un dominio: hoja reglada, casillas y un sello con la nota.
+   PICTURE: la propia hoja de inspección, con un sello circular que estampa la nota (A–F).
+   COLOUR and TYPE: blanco, tinta #14161a, verde azulado #0b5d63; estados verde/ámbar/rojo. Libre Caslon + Inter.
+   LAYOUT: cabecera con buscador, hoja de inspección a dos columnas (sello | resumen), luego secciones y tabla de registros. */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0d1416);--paper:light-dark(#f6f7f6,#121c1e);--ink:light-dark(#14161a,#e4ebeb);
+--mute:light-dark(#5b6267,#93a2a4);--rule:light-dark(#d9dcdc,#24363a);--teal:light-dark(#0b5d63,#62b9bf);
+--teal-bg:light-dark(#e3f0f0,#0f2a2d);
+--ok:light-dark(#1d7a4b,#5fcf95);--warn:light-dark(#a35c00,#f0b45a);--bad:light-dark(#b3261e,#ff8a80);--info:light-dark(#5b6267,#93a2a4);
+--okbg:light-dark(#e6f4ec,#10281c);--warnbg:light-dark(#fbf0df,#2c2210);--badbg:light-dark(#fbe7e5,#311614);--infobg:light-dark(#eef0f0,#18211f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,64px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere;font:13.5px/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+h1,h2,h3{font-family:"Libre Caslon Text",Georgia,serif;font-weight:400;line-height:1.08;text-wrap:balance;margin:0}
+header.top{background:#0b5d63;color:#fff;padding:14px max(5vw,16px)}
+header.top .wrap{display:flex;align-items:center;gap:12px;justify-content:space-between;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:19px;letter-spacing:-.01em;color:#fff;text-decoration:none}
+.brand svg{width:30px;height:30px}
+.top small{opacity:.85;font-size:14px}
+.hero{background:var(--paper);border-bottom:1px solid var(--rule)}
+.hero h1{font-size:clamp(32px,4.6vw,52px);max-width:18ch}
+.hero p.lead{font-size:17px;color:var(--mute);max-width:62ch;margin:14px 0 22px}
+form.q{display:flex;gap:10px;flex-wrap:wrap;max-width:720px}
+form.q input{flex:1 1 260px;font:16px Inter,sans-serif;padding:0 16px;height:52px;border:1.5px solid var(--rule);border-radius:10px;background:var(--bg);color:var(--ink)}
+form.q input:focus-visible,button:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+button{font:600 16px Inter,sans-serif;height:52px;padding:0 24px;border-radius:10px;border:0;background:var(--teal);color:light-dark(#fff,#062326);cursor:pointer}
+button:disabled{opacity:.6;cursor:progress}
+button.ghost{background:transparent;color:var(--teal);border:1.5px solid var(--teal);height:44px;padding:0 16px;font-size:15px}
+button.copy{height:36px;min-width:44px;padding:0 12px;font-size:13px;background:var(--teal-bg);color:var(--teal);border-radius:8px}
+details.adv{margin-top:14px;max-width:720px;color:var(--mute);font-size:15px}
+details.adv summary{cursor:pointer;min-height:32px}
+details.adv input{width:100%;font:16px Inter,sans-serif;padding:10px 12px;border:1.5px solid var(--rule);border-radius:8px;background:var(--bg);color:var(--ink);margin-top:6px}
+.examples{margin-top:12px;font-size:14px;color:var(--mute);display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.examples a{color:var(--teal);font-weight:500;padding:6px 2px}
+.sheet{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:center}
+.seal{width:100%;max-width:280px;aspect-ratio:1;margin:0 auto;display:block}
+.seal .ring{fill:none;stroke:currentColor}
+.seal.stamp{animation:stamp .45s cubic-bezier(.2,1.6,.4,1) both}
+@keyframes stamp{from{transform:scale(1.5) rotate(-14deg);opacity:0}to{transform:scale(1) rotate(-6deg);opacity:1}}
+@media(prefers-reduced-motion:reduce){.seal.stamp{animation:none;transform:rotate(-6deg)}}
+.sum h2{font-size:clamp(26px,3vw,36px)}
+.sum .dom{font:600 15px Inter,sans-serif;color:var(--teal);margin-bottom:6px;overflow-wrap:anywhere}
+.sum p{color:var(--mute);max-width:60ch}
+.tally{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--rule);border:1px solid var(--rule);border-radius:10px;overflow:hidden;margin:18px 0}
+.tally div{background:var(--bg);padding:12px 14px}
+.tally b{display:block;font:400 30px/1 "Libre Caslon Text",serif}
+.tally span{font-size:13px;color:var(--mute)}
+.actions{display:flex;gap:10px;flex-wrap:wrap}
+section.grp{margin-top:8px}
+section.grp>h2{font-size:clamp(24px,2.6vw,32px);padding-bottom:10px;border-bottom:2px solid var(--ink);margin-bottom:0}
+.row{display:grid;grid-template-columns:112px minmax(0,1fr);gap:16px;padding:18px 0;border-bottom:1px solid var(--rule)}
+.pill{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;padding:4px 10px;border-radius:99px;white-space:nowrap;align-self:start;justify-self:start}
+.pill::before{content:"";width:8px;height:8px;border-radius:50%;background:currentColor}
+.ok .pill{color:var(--ok);background:var(--okbg)}.warn .pill{color:var(--warn);background:var(--warnbg)}
+.bad .pill{color:var(--bad);background:var(--badbg)}.info .pill,.wait .pill{color:var(--info);background:var(--infobg)}
+.row h3{font:600 17px/1.3 Inter,sans-serif;margin:0 0 4px}
+.row p{margin:0 0 6px;max-width:75ch}
+.rec{background:var(--paper);border:1px solid var(--rule);border-radius:8px;padding:8px 12px;margin:8px 0;display:block}
+.fix{margin-top:8px;background:var(--teal-bg);border-radius:10px;padding:12px 14px}
+.fix strong{display:block;font-size:14px;color:var(--teal);margin-bottom:4px}
+.fix .line{display:flex;gap:8px;align-items:flex-start;margin-top:6px}
+.fix .line code{flex:1;background:var(--bg);border-radius:6px;padding:7px 10px}
+.wait h3{color:var(--mute);font-weight:500}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{text-align:left;font-weight:600;font-size:13px;color:var(--mute);border-bottom:2px solid var(--ink);padding:8px 10px}
+td{border-bottom:1px solid var(--rule);padding:10px;vertical-align:top}
+td.t{white-space:nowrap;font-weight:600}
+.note{font-size:14px;color:var(--mute);max-width:80ch}
+.err{background:var(--badbg);color:var(--bad);border-radius:10px;padding:12px 16px;margin-top:14px;max-width:720px;display:none}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:99px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.on{opacity:1}
+footer{border-top:1px solid var(--rule);color:var(--mute);font-size:14px}
+footer a{color:var(--teal)}
+.hidden{display:none}
+.disc{margin-top:24px;border:1px solid var(--rule);border-left:4px solid var(--warn);border-radius:10px;padding:14px 18px;font-size:14px;color:var(--mute);max-width:900px}
+.disc strong{color:var(--ink)}
+.topnav{display:flex;align-items:center;gap:18px;flex-wrap:wrap}.topnav>a:first-child{color:#fff;font-size:15px;padding:8px 0;text-decoration:none}.topnav>a:first-child:hover{text-decoration:underline}
+details.what{margin:2px 0 8px;font-size:15px}
+details.what summary{cursor:pointer;color:var(--teal);font-weight:500;min-height:32px;display:inline-flex;align-items:center;list-style:none}
+details.what summary::-webkit-details-marker{display:none}
+details.what summary::before{content:"?";display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;border:1.5px solid currentColor;font-size:12px;font-weight:700;margin-right:8px}
+details.what[open] summary::before{content:"–"}
+details.what div{border-left:3px solid var(--teal);padding:4px 0 4px 14px;margin:4px 0 6px;color:var(--ink);max-width:75ch}
+details.what a{font-weight:600;color:var(--teal)}
+.learn{margin-top:40px}.learn h2{font-size:clamp(24px,2.6vw,32px);padding-bottom:10px;border-bottom:2px solid var(--ink)}
+.learn .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px;margin-top:16px}
+.learn .cards a{display:block;border:1px solid var(--rule);border-radius:12px;padding:14px 16px;text-decoration:none;color:var(--ink)}
+.learn .cards a:hover{border-color:var(--teal)}
+.learn .cards b{display:block;font:400 20px/1.2 "Libre Caslon Text",Georgia,serif;color:var(--teal)}
+.learn .cards span{font-size:14px;color:var(--mute)}
+.by{display:flex;align-items:center;gap:8px;color:#fff;text-decoration:none;font-size:14px}
+.by img{height:26px;width:auto;display:block}
+.wm{font:700 18px/1 Inter,sans-serif;letter-spacing:-.02em}
+.cta{margin:28px 0 8px;border-radius:14px;background:#0b5d63;color:#fff;padding:clamp(20px,3vw,32px);display:grid;grid-template-columns:minmax(0,1fr) auto;gap:18px 28px;align-items:center}
+.cta h2{font-size:clamp(24px,2.8vw,34px);color:#fff}
+.cta p{margin:8px 0 0;opacity:.9;max-width:62ch}
+.cta .btns{display:flex;flex-direction:column;gap:10px;min-width:240px}
+.cta a.b{display:flex;align-items:center;justify-content:center;min-height:52px;padding:0 22px;border-radius:10px;font-weight:600;text-decoration:none;text-align:center}
+.cta a.p{background:#fff;color:#0b5d63}.cta a.s{border:1.5px solid rgba(255,255,255,.7);color:#fff}
+.cta small{display:block;font-size:13px;opacity:.85;text-align:center}
+.cta.soft{background:var(--teal-bg);color:var(--ink)}.cta.soft h2{color:var(--ink)}.cta.soft a.p{background:var(--teal);color:light-dark(#fff,#062326)}.cta.soft a.s{border-color:var(--teal);color:var(--teal)}
+@media(max-width:700px){.cta{grid-template-columns:minmax(0,1fr)}.cta .btns{min-width:0}}
+@media(max-width:600px){.sheet{grid-template-columns:minmax(0,1fr)}.seal{max-width:200px}.tally{grid-template-columns:repeat(2,minmax(0,1fr))}.row{grid-template-columns:minmax(0,1fr);gap:6px}
+table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:6em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:5.5em;margin-inline-start:-6em;white-space:normal;color:var(--mute);font-weight:500}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a class="brand" href="./"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="29" fill="none" stroke="#fff" stroke-width="4"/><path d="M20 33l8 8 16-18" stroke="#fff" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>DNSalud</a>
+  <nav class="topnav"><a href="guia/">Guías DNS</a><a class="by" id="byLink" href="#" rel="noopener"><span>una herramienta de</span><span id="byLogo"></span></a></nav>
+</div></header>
+
+<div class="hero band"><div class="wrap">
+  <h1>¿Tu dominio está sano? Revísalo en diez segundos.</h1>
+  <p class="lead">Escribe tu dominio y DNSalud comprueba MX, SPF, DKIM, DMARC, MTA-STS, TLS-RPT, DNSSEC y CAA. Te dice qué está mal, qué falta y el registro exacto que tienes que añadir para que nadie suplante tu correo.</p>
+  <form class="q" id="f" autocomplete="off">
+    <label for="d" class="hidden">Dominio</label>
+    <input id="d" name="d" maxlength="253" inputmode="url" placeholder="tudominio.es" spellcheck="false" autocapitalize="off" required>
+    <button id="go" type="submit">Analizar</button>
+  </form>
+  <details class="adv"><summary>Opciones avanzadas: selectores DKIM propios</summary>
+    <label for="sel">Si conoces tus selectores DKIM, escríbelos separados por comas (por ejemplo: <code>s1, mailjet, k3</code>).</label>
+    <input id="sel" maxlength="300" spellcheck="false" autocapitalize="off" placeholder="selector1, selector2">
+  </details>
+  <div class="examples">Prueba con: <a href="#" data-ex="google.com">google.com</a><a href="#" data-ex="boe.es">boe.es</a><a href="#" data-ex="netymedia.com">netymedia.com</a></div>
+  <div class="err" id="err" role="alert"></div>
+</div></div>
+
+<main class="band"><div class="wrap">
+  <div class="sheet">
+    <svg class="seal" id="seal" viewBox="0 0 200 200" role="img" aria-label="Nota pendiente">
+      <defs><path id="cp" d="M100,100 m-78,0 a78,78 0 1,1 156,0 a78,78 0 1,1 -156,0"/></defs>
+      <g id="sealg" style="color:var(--mute)">
+        <circle class="ring" cx="100" cy="100" r="94" stroke-width="3"/>
+        <circle class="ring" cx="100" cy="100" r="64" stroke-width="1.5"/>
+        <text font-family="Inter,sans-serif" font-size="12.5" font-weight="700" letter-spacing="3" fill="currentColor"><textPath href="#cp" startOffset="0">DNSALUD · CERTIFICADO DE INSPECCIÓN · </textPath></text>
+        <text id="grade" x="100" y="122" text-anchor="middle" font-family="Libre Caslon Text,Georgia,serif" font-size="70" fill="currentColor">–</text>
+        <text id="score" x="100" y="146" text-anchor="middle" font-family="Inter,sans-serif" font-size="13" font-weight="600" fill="currentColor">sin analizar</text>
+      </g>
+    </svg>
+    <div class="sum">
+      <div class="dom" id="sdom">Hoja de inspección</div>
+      <h2 id="stitle">Introduce un dominio para empezar la revisión.</h2>
+      <p id="stext">Consultamos los registros públicos del DNS en tiempo real. No necesitas acceso a tu panel ni dar ninguna contraseña.</p>
+      <div class="tally" id="tally">
+        <div><b id="nok">–</b><span>Correctos</span></div>
+        <div><b id="nwarn">–</b><span>Mejorables</span></div>
+        <div><b id="nbad">–</b><span>Incorrectos o faltan</span></div>
+        <div><b id="ninfo">–</b><span>Informativos</span></div>
+      </div>
+      <div class="actions hidden" id="acts">
+        <button class="ghost" id="cpRep" type="button">Copiar informe</button>
+        <button class="ghost" id="again" type="button">Volver a analizar</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="cta"></div>
+  <div id="out"></div>
+
+  <section class="grp hidden" id="fixgrp">
+    <h2>Registros que tienes que añadir o corregir</h2>
+    <p class="note">Créalos en el panel DNS de tu proveedor (donde gestionas el dominio). En «Nombre», <code>@</code> es el propio dominio. Los cambios tardan de minutos a unas horas en propagarse según el TTL.</p>
+    <div class="scroll"><table class="stack"><thead><tr><th>Tipo</th><th>Nombre</th><th>Valor</th><th></th></tr></thead><tbody id="fixtb"></tbody></table></div>
+  </section>
+  <aside class="disc hidden" id="disc" role="note"><strong>Resultado orientativo.</strong> Se basa en los registros DNS públicos en el momento de la consulta y puede no reflejar cambios recientes. Los registros sugeridos se generan automáticamente: compruébalos con tu proveedor y guarda una copia de tu zona DNS antes de aplicarlos, porque un cambio incorrecto puede dejar sin servicio tu web o tu correo. <a href="aviso/" style="color:var(--teal)">Aviso y descargo de responsabilidad completo</a>.</aside>
+
+  <section class="learn" id="aprende">
+    <h2>Aprende qué es cada registro</h2>
+    <p class="note">Guías en castellano, con ejemplos que puedes copiar y los errores más habituales.</p>
+    <div class="cards" id="learnCards"></div>
+  </section>
+</div></main>
+
+<footer class="band"><div class="wrap">
+  <p><strong>DNSalud</strong> es un servicio gratuito de <a id="fLink" href="#" rel="noopener"></a><span id="fCity"></span>. <span id="fContact"></span></p>
+  <p>Consulta el DNS público mediante DNS sobre HTTPS (Cloudflare, con Google como respaldo) directamente desde tu navegador. No guardamos los dominios que revisas.</p>
+  <p><a href="aviso/" style="color:var(--teal)">Aviso y descargo de responsabilidad</a><span id="legalExt"></span></p>
+  <p>DKIM no se puede listar desde fuera: probamos los selectores más habituales. Si usas uno propio, añádelo en «Opciones avanzadas». La política MTA-STS (el fichero <code>.well-known/mta-sts.txt</code>) no se descarga desde el navegador; compruébala aparte.</p>
+</div></footer>
+<div class="toast" id="toast" role="status"></div>
+
+<script src="config.js"></script>
+<script>
+{
+//LOGIC-START
+const TYPES={A:1,NS:2,CNAME:5,SOA:6,MX:15,TXT:16,AAAA:28,DS:43,DNSKEY:48,CAA:257};
+const EPS=[
+  (n,t)=>`https://cloudflare-dns.com/dns-query?name=${encodeURIComponent(n)}&type=${t}&do=1`,
+  (n,t)=>`https://dns.google/resolve?name=${encodeURIComponent(n)}&type=${t}&do=1`
+];
+const cache=new Map();
+function dq(name,type){
+  const k=name+'|'+type;
+  if(cache.has(k))return cache.get(k);
+  const p=(async()=>{
+    let last;
+    for(const ep of EPS){
+      try{
+        const r=await fetch(ep(name,type),{headers:{accept:'application/dns-json'}});
+        if(!r.ok)throw new Error('HTTP '+r.status);
+        const j=await r.json();
+        if(j.Status===2)throw new Error('SERVFAIL');
+        return j;
+      }catch(e){last=e}
+    }
+    if(last&&last.message==='SERVFAIL')return {Status:2,Answer:[]};
+    throw new Error('No se pudo consultar el DNS ('+(last&&last.message||'red')+')');
+  })();
+  cache.set(k,p);
+  p.catch(()=>cache.delete(k));
+  return p;
+}
+const ans=(j,type)=>(j.Answer||[]).filter(a=>a.type===TYPES[type]).map(a=>String(a.data));
+function txtData(d){
+  if(d.startsWith('"')){
+    const m=d.match(/"((?:[^"\\]|\\.)*)"/g)||[];
+    return m.map(s=>s.slice(1,-1).replace(/\\(\d{3})/g,(_,n)=>String.fromCharCode(+n)).replace(/\\(.)/g,'$1')).join('');
+  }
+  return d;
+}
+async function getTxt(n){const j=await dq(n,'TXT');return {status:j.Status,recs:ans(j,'TXT').map(txtData)}}
+const isSpf=s=>/^v=spf1(\s|$)/i.test(s.trim());
+const stripDot=h=>h.replace(/\.$/,'').toLowerCase();
+
+function normDomain(v){
+  v=String(v||'').trim().toLowerCase();
+  if(!v)return '';
+  if(v.includes('@'))v=v.split('@').pop();
+  v=v.replace(/^[a-z]+:\/\//,'').split(/[\/?#:]/)[0].replace(/\.$/,'');
+  try{v=new URL('http://'+v).hostname}catch(e){return ''}
+  if(v.startsWith('www.')&&v.split('.').length>2)v=v.slice(4);
+  if(!/^([a-z0-9-]+\.)+[a-z0-9-]{2,}$/.test(v))return '';
+  return v;
+}
+
+function decodeCaa(d){
+  if(!d.startsWith('\\#'))return d;
+  const hex=d.split(/\s+/).slice(2).join('');
+  const b=[];for(let i=0;i<hex.length;i+=2)b.push(parseInt(hex.substr(i,2),16));
+  const tl=b[1];const tag=String.fromCharCode(...b.slice(2,2+tl));const val=String.fromCharCode(...b.slice(2+tl));
+  return `${b[0]} ${tag} "${val}"`;
+}
+
+const PROVIDERS=[
+  {id:'google',name:'Google Workspace',mx:/(\.google\.com|\.googlemail\.com)$/,spf:'_spf.google.com',dkim:['google']},
+  {id:'m365',name:'Microsoft 365',mx:/\.mail\.protection\.outlook\.com$|\.mx\.microsoft$/,spf:'spf.protection.outlook.com',dkim:['selector1','selector2']},
+  {id:'zoho',name:'Zoho Mail',mx:/\.zoho\.(eu|com|in)$/,spf:'zohomail.com',spfOk:['zohomail.com','zohomail.eu','zoho.eu','zoho.com','one.zoho.com','one.zoho.eu'],dkim:['zmail','zoho']},
+  {id:'ovh',name:'OVHcloud',mx:/\.ovh\.net$/,spf:'mx.ovh.com',dkim:['ovhmo-selector-1','ovhmo-selector-2']},
+  {id:'ionos',name:'IONOS',mx:/\.ionos\.(es|com|de|co\.uk|fr|it|mx|ca)$|\.1and1\./,spf:'_spf-eu.ionos.com',spfOk:['_spf-eu.ionos.com','_spf-us.ionos.com'],dkim:['s1-ionos','s2-ionos','s42582890']},
+  {id:'proton',name:'Proton Mail',mx:/\.protonmail\.ch$/,spf:'_spf.protonmail.ch',dkim:['protonmail','protonmail2','protonmail3']},
+  {id:'fastmail',name:'Fastmail',mx:/\.messagingengine\.com$/,spf:'spf.messagingengine.com',dkim:['fm1','fm2','fm3']}
+];
+const COMMON_SEL=['default','dkim','mail','k1','k2','k3','s1','s2','selector1','selector2','google','smtp','mx','key1','key2','x','everlytickey1','mandrill','mailjet','sendgrid','sib','brevo','zoho','zmail','protonmail','fm1','dkim1','mta','email','cm'];
+
+async function spfWalk(dom,ctx,depth){
+  if(depth>10||ctx.seen.has(dom))return;
+  ctx.seen.add(dom);
+  let r;try{r=await getTxt(dom)}catch(e){ctx.broken.push(dom);return}
+  const s=r.recs.filter(isSpf);
+  if(!s.length){if(depth>0){ctx.broken.push(dom);ctx.voids++}return}
+  if(s.length>1&&depth>0)ctx.multi.push(dom);
+  const terms=s[0].trim().split(/\s+/).slice(1);
+  for(const t of terms){
+    const m=t.match(/^([+\-~?]?)([a-z0-9]+)(?:[:=\/](.*))?$/i);
+    if(!m){ctx.unknown.push(t);continue}
+    const mech=m[2].toLowerCase(),arg=m[3]||'';
+    if(mech==='include'){ctx.n++;if(!arg.includes('%'))await spfWalk(arg.toLowerCase(),ctx,depth+1)}
+    else if(mech==='redirect'){ctx.n++;if(depth===0)ctx.redirect=arg;if(!arg.includes('%'))await spfWalk(arg.toLowerCase(),ctx,depth+1)}
+    else if(mech==='a'||mech==='mx'||mech==='exists'){ctx.n++}
+    else if(mech==='ptr'){ctx.n++;ctx.ptr=true}
+    else if(['ip4','ip6','all','exp','v'].includes(mech)){}
+    else ctx.unknown.push(t);
+  }
+}
+
+function parseTags(s){const o={};for(const p of s.split(';')){const i=p.indexOf('=');if(i<0)continue;o[p.slice(0,i).trim().toLowerCase()]=p.slice(i+1).trim()}return o}
+
+async function analyze(domain,extraSel){
+  const C=[],FIX=[];
+  const add=(sec,title,st,msg,o={})=>C.push({sec,title,st,msg,rec:o.rec||'',w:o.w??(st==='bad'?15:st==='warn'?6:0),fix:o.fix||null});
+  const fix=(type,host,value,why)=>{const f={type,host,value,why};FIX.push(f);return f};
+  const H=h=>h===domain?'@':h.endsWith('.'+domain)?h.slice(0,-domain.length-1):h;
+
+  const [ns,soa,mx,root,dm,sts,tls,bimi,caa,ds,a4,a6,www]=await Promise.all([
+    dq(domain,'NS'),dq(domain,'SOA'),dq(domain,'MX'),getTxt(domain),getTxt('_dmarc.'+domain),
+    getTxt('_mta-sts.'+domain),getTxt('_smtp._tls.'+domain),getTxt('default._bimi.'+domain),
+    dq(domain,'CAA'),dq(domain,'DS'),dq(domain,'A'),dq(domain,'AAAA'),dq('www.'+domain,'A')
+  ]);
+  if(ns.Status===3)return {error:`El dominio ${domain} no existe en el DNS (NXDOMAIN). Revisa que esté bien escrito y registrado.`};
+
+  // ---------- Dominio ----------
+  const nsl=ans(ns,'NS').map(stripDot);
+  if(!nsl.length){
+    const soaAuth=(soa.Authority||[]).find(a=>a.type===6);
+    if(soaAuth&&stripDot(soaAuth.name)!==domain)add('dom','Servidores de nombres (NS)','info',`${domain} es un subdominio dentro de la zona ${stripDot(soaAuth.name)}; los NS se definen en esa zona.`);
+    else add('dom','Servidores de nombres (NS)','bad','No hay registros NS publicados. El dominio no se puede resolver de forma fiable.');
+  }
+  else if(nsl.length<2)add('dom','Servidores de nombres (NS)','warn','Solo hay un servidor de nombres. Lo recomendable son al menos dos, en redes distintas, para que el dominio no caiga si uno falla.',{rec:nsl.join('\n')});
+  else add('dom','Servidores de nombres (NS)','ok',`${nsl.length} servidores de nombres configurados.`,{rec:nsl.join('\n')});
+
+  const soal=ans(soa,'SOA');
+  if(soal.length)add('dom','Registro SOA','ok','La zona tiene registro SOA.',{rec:soal[0]});
+  else if(nsl.length)add('dom','Registro SOA','warn','No se ha devuelto registro SOA para la zona.');
+
+  const dsl=ans(ds,'DS');
+  if(dsl.length&&(ds.AD||soa.AD))add('dom','DNSSEC','ok','El dominio está firmado con DNSSEC y la firma se valida correctamente.',{rec:dsl.join('\n')});
+  else if(dsl.length)add('dom','DNSSEC','bad','Hay un registro DS publicado en el registro del dominio, pero la validación DNSSEC no es correcta. Esto puede hacer que el dominio deje de resolverse en muchos proveedores. Revisa las claves DNSKEY o retira el DS.',{rec:dsl.join('\n')});
+  else add('dom','DNSSEC','warn','El dominio no está firmado con DNSSEC. Activarlo impide que alguien falsifique las respuestas de tu DNS. Suele ser un clic en el panel de tu proveedor DNS y otro en el registrador.',{w:4,fix:{text:'Activa DNSSEC en tu proveedor DNS y publica el registro DS que te dé en tu registrador (o deja que lo haga automáticamente si es el mismo).'}});
+
+  const caal=ans(caa,'CAA').map(decodeCaa);
+  if(caal.length)add('dom','CAA (autoridades de certificación)','ok','Has limitado qué autoridades pueden emitir certificados SSL para el dominio.',{rec:caal.join('\n')});
+  else add('dom','CAA (autoridades de certificación)','warn','No hay registros CAA: cualquier autoridad de certificación puede emitir certificados para tu dominio. Es una protección sencilla y recomendable.',{w:3,fix:fix('CAA','@','0 issue "letsencrypt.org"','Sustituye letsencrypt.org por la autoridad que uses (p. ej. sectigo.com, digicert.com). Añade una línea por cada una.')});
+
+  const ip4=ans(a4,'A'),ip6=ans(a6,'AAAA'),wwwl=ans(www,'A');
+  add('dom','Web','info',(ip4.length||ip6.length?`El dominio apunta a ${[...ip4,...ip6].join(', ')}.`:'El dominio raíz no tiene dirección IP (A/AAAA).')+' '+(wwwl.length?'www también resuelve.':'www no tiene registro A.'));
+
+  // ---------- MX ----------
+  const mxl=ans(mx,'MX').map(d=>{const [p,...h]=d.trim().split(/\s+/);return {pri:+p,host:stripDot(h.join(' '))}}).sort((a,b)=>a.pri-b.pri);
+  const nullMx=mxl.length===1&&(mxl[0].host===''||mxl[0].host==='.');
+  const noMail=!mxl.length||nullMx;
+  let prov=null;
+  if(nullMx)add('mail','MX (recepción de correo)','ok','El dominio declara expresamente que no recibe correo (Null MX).',{rec:'0 .'});
+  else if(!mxl.length)add('mail','MX (recepción de correo)','warn','No hay registros MX: el dominio no recibe correo. Si no lo usas para el email, decláralo con un Null MX para que los servidores no lo intenten.',{fix:fix('MX','@','0 .','Solo si el dominio no debe recibir correo.')});
+  else{
+    const probs=[];
+    await Promise.all(mxl.map(async m=>{
+      if(/^\d+\.\d+\.\d+\.\d+$/.test(m.host)){probs.push(`${m.host} es una IP; un MX debe ser un nombre de host.`);return}
+      const [x4,x6,xc]=await Promise.all([dq(m.host,'A'),dq(m.host,'AAAA'),dq(m.host,'CNAME')]);
+      if(ans(xc,'CNAME').length)probs.push(`${m.host} es un CNAME; los MX deben apuntar a un nombre con registro A/AAAA directo.`);
+      if(!ans(x4,'A').length&&!ans(x6,'AAAA').length)probs.push(`${m.host} no resuelve a ninguna IP: el correo hacia ese servidor fallará.`);
+    }));
+    prov=PROVIDERS.find(p=>mxl.some(m=>p.mx.test(m.host)))||null;
+    if(prov){prov={...prov};if(prov.id==='zoho'&&mxl.some(m=>/\.zoho\.eu$/.test(m.host)))prov.spf='zohomail.eu';}
+    const rec=mxl.map(m=>`${m.pri} ${m.host}`).join('\n');
+    if(probs.length)add('mail','MX (recepción de correo)',probs.some(p=>/no resuelve|IP/.test(p))?'bad':'warn',probs.join(' '),{rec});
+    else add('mail','MX (recepción de correo)','ok',`${mxl.length} servidor${mxl.length>1?'es':''} de correo configurado${mxl.length>1?'s':''}${prov?` (${prov.name})`:''}.`,{rec});
+  }
+
+  // ---------- SPF ----------
+  const spfs=root.recs.filter(isSpf);
+  const spfSug=noMail?'v=spf1 -all':`v=spf1 ${prov?'include:'+prov.spf:'mx'} ~all`;
+  if(!spfs.length){
+    add('mail','SPF','bad',noMail?'No hay SPF. Aunque el dominio no envíe correo, publica un SPF que lo diga para que nadie pueda usarlo para enviar spam en tu nombre.':'No hay registro SPF. Los servidores de destino no pueden saber qué servidores están autorizados a enviar correo con tu dominio, y tus mensajes acabarán más fácilmente en spam.',{fix:fix('TXT','@',spfSug,prov?`Incluye también cualquier otro servicio que envíe correo por ti (web, CRM, facturación…).`:'Añade include: de cada servicio que envíe correo por ti (proveedor de correo, web, CRM…).')});
+  }else if(spfs.length>1){
+    let terms=[...new Set(spfs.flatMap(x=>x.trim().split(/\s+/).slice(1).filter(t=>!/all$/i.test(t)&&!/^[+\-~?]?ptr(:|$)/i.test(t))))];
+    const broken=[];
+    await Promise.all(terms.filter(t=>/^[+]?include:/i.test(t)).map(async t=>{const d=t.split(':')[1].toLowerCase();try{const r=await getTxt(d);if(!r.recs.some(isSpf))broken.push(t)}catch(e){}}));
+    terms=terms.filter(t=>!broken.includes(t));
+    add('mail','SPF','bad',`Hay ${spfs.length} registros SPF. Solo puede existir uno: con varios, el SPF da error (permerror) y es como no tener ninguno. Fusiónalos en un único registro.`,{rec:spfs.join('\n'),fix:fix('TXT','@','v=spf1 '+terms.join(' ')+' ~all','Fusión de tus SPF actuales'+(broken.length?` (sin ${broken.join(', ')}, que no tiene SPF)`:'')+'. Borra los anteriores y deja solo este.')});
+  }else{
+    const s=spfs[0].trim();const ctx={n:0,seen:new Set(),broken:[],multi:[],unknown:[],ptr:false,voids:0,redirect:null};
+    await spfWalk(domain,ctx,0);
+    const allm=s.match(/\s([+\-~?]?)all\s*$/i);
+    const issues=[];let st='ok';const bump=x=>{if(x==='bad'||st==='bad')st='bad';else if(x==='warn')st='warn'};
+    if(allm){const q=allm[1]||'+';
+      if(q==='+'){issues.push('Termina en «+all»: autoriza a cualquier servidor del mundo a enviar correo como tú. Es gravísimo.');bump('bad')}
+      else if(q==='?'){issues.push('Termina en «?all» (neutro): no protege nada. Usa «~all» o «-all».');bump('warn')}
+      else if(q==='~')issues.push('Termina en «~all» (fallo suave). Es correcto si tienes DMARC; «-all» es más estricto.');
+      else issues.push('Termina en «-all»: rechazo estricto de servidores no autorizados.');
+    }else if(!ctx.redirect){issues.push('No termina en «all»: los servidores no autorizados quedan en estado neutro. Añade «~all» o «-all» al final.');bump('warn')}
+    if(ctx.n>10){issues.push(`Necesita ${ctx.n} consultas DNS y el máximo es 10: el SPF falla (permerror) en los servidores de destino. Elimina includes que no uses o aplana el registro.`);bump('bad')}
+    else if(ctx.n>=8){issues.push(`Usa ${ctx.n} de las 10 consultas DNS permitidas; estás cerca del límite.`);bump('warn')}
+    else issues.push(`Usa ${ctx.n} de 10 consultas DNS.`);
+    if(ctx.broken.length){issues.push(`Incluye dominios sin SPF válido: ${ctx.broken.join(', ')}. Cada uno cuenta como error.`);bump('bad')}
+    if(ctx.ptr){issues.push('Usa el mecanismo «ptr», que está desaconsejado (RFC 7208) y muchos servidores ignoran.');bump('warn')}
+    if(ctx.unknown.length){issues.push(`Términos no reconocidos: ${ctx.unknown.join(' ')}.`);bump('bad')}
+    const provOk=prov&&(prov.spfOk||[prov.spf]).some(x=>s.toLowerCase().includes(x)||ctx.seen.has(x));
+    if(prov&&!provOk&&!ctx.redirect){issues.push(`Tu correo está en ${prov.name} pero el SPF no incluye «include:${prov.spf}».`);bump('bad')}
+    if(noMail&&!/^v=spf1\s+-all$/i.test(s)){issues.push('El dominio no recibe correo; si tampoco envía, lo ideal es «v=spf1 -all».');bump('warn')}
+    let f=null;
+    if(st!=='ok'){
+      let v=s.replace(/\s[+\-~?]?all\s*$/i,'').replace(/\sptr(:\S+)?/ig,'');
+      if(prov&&!provOk)v+=' include:'+prov.spf;
+      for(const b of ctx.broken)v=v.replace(new RegExp('\\sinclude:'+b.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),'i'),'');
+      if(!ctx.redirect)v+=/-all\s*$/i.test(s)?' -all':' ~all';
+      if(ctx.n<=10&&!ctx.unknown.length)f=fix('TXT','@',noMail?'v=spf1 -all':v,'Sustituye tu SPF actual por este.');
+      else f={text:'Revisa a mano los includes: elimina los servicios que ya no usas o pide a tu proveedor un SPF aplanado.'};
+    }
+    add('mail','SPF',st,issues.join(' '),{rec:s,fix:f});
+  }
+
+  // ---------- DKIM ----------
+  const sels=[...new Set([...(extraSel||[]),...(prov?prov.dkim:[]),...COMMON_SEL])];
+  const found=[];
+  await Promise.all(sels.map(async sel=>{
+    try{const r=await getTxt(`${sel}._domainkey.${domain}`);const rec=r.recs.join('');
+      if(rec&&(/(^|;)\s*p=/i.test(rec)||/v=DKIM1/i.test(rec)))found.push({sel,rec})}catch(e){}
+  }));
+  found.sort((a,b)=>sels.indexOf(a.sel)-sels.indexOf(b.sel));
+  if(!found.length){
+    add('mail','DKIM (firma de correo)',noMail?'info':'warn',noMail?'No se ha encontrado DKIM; no es necesario si el dominio no envía correo.':`No hemos encontrado ninguna clave DKIM con ${sels.length} selectores habituales. Sin DKIM tus correos no van firmados y DMARC depende solo de SPF, que se rompe al reenviar. Si usas un selector propio, indícalo en «Opciones avanzadas».`,{w:noMail?0:8,fix:noMail?null:{text:prov?`Activa DKIM en la consola de ${prov.name}: te dará ${prov.id==='m365'?'dos registros CNAME (selector1 y selector2)':'un registro TXT'} para publicar en tu DNS.`:'Activa la firma DKIM en tu proveedor de correo y publica el registro que te indique (normalmente TXT en selector._domainkey).'}});
+  }else{
+    const lines=[];let st='ok';
+    for(const k of found){
+      const t=parseTags(k.rec);const p=(t.p||'').replace(/\s/g,'');const kt=(t.k||'rsa').toLowerCase();
+      let note;
+      if(!p){note=`«${k.sel}»: clave revocada (p= vacío).`}
+      else if(kt==='ed25519'){note=`«${k.sel}»: clave Ed25519, correcta.`}
+      else{const bits=p.length>=700?4096:p.length>=380?2048:p.length>=200?1024:512;
+        if(bits<1024){note=`«${k.sel}»: clave RSA de ${bits} bits, insegura y rechazada por muchos servidores.`;st='bad'}
+        else if(bits===1024){note=`«${k.sel}»: clave RSA de 1024 bits; funciona pero se recomienda 2048.`;if(st==='ok')st='warn'}
+        else note=`«${k.sel}»: clave RSA de ${bits} bits, correcta.`}
+      if(/(^|:)y(:|$)/i.test(t.t||'')){note+=' Está en modo prueba (t=y): quítalo cuando funcione.';if(st==='ok')st='warn'}
+      lines.push(note);
+    }
+    add('mail','DKIM (firma de correo)',st,`Encontrado${found.length>1?'s':''} ${found.length} selector${found.length>1?'es':''}. `+lines.join(' '),{w:st==='warn'?3:undefined,rec:found.map(k=>`${k.sel}._domainkey → ${k.rec.length>140?k.rec.slice(0,140)+'…':k.rec}`).join('\n'),fix:st==='ok'?null:{text:'Rota la clave a RSA de 2048 bits desde tu proveedor de correo y publica el nuevo registro.'}});
+  }
+
+  // ---------- DMARC ----------
+  const dmr=dm.recs.filter(r=>/^v=DMARC1/i.test(r.trim()));
+  const dmSug=noMail?'v=DMARC1; p=reject; sp=reject; adkim=s; aspf=s':`v=DMARC1; p=none; rua=mailto:dmarc@${domain}; fo=1`;
+  if(!dmr.length){
+    add('mail','DMARC','bad',(dm.recs.length?'Hay un TXT en _dmarc pero no empieza por «v=DMARC1». ':'No hay política DMARC. ')+(noMail?'Publica una política de rechazo para que nadie pueda suplantar el dominio.':'Sin DMARC, cualquiera puede enviar correos que aparenten venir de tu dominio y Gmail, Yahoo y Microsoft penalizan a los remitentes sin él.'),{rec:dm.recs.join('\n'),fix:fix('TXT','_dmarc',dmSug,noMail?'':'Empieza con p=none para recibir informes; cuando todo esté en verde pasa a p=quarantine y luego a p=reject. Crea el buzón dmarc@ o usa un servicio de informes.')});
+  }else if(dmr.length>1){
+    add('mail','DMARC','bad',`Hay ${dmr.length} registros DMARC; con más de uno se ignoran todos. Deja solo uno.`,{rec:dmr.join('\n')});
+  }else{
+    const r=dmr[0].trim(),t=parseTags(r),iss=[];let st='ok';const bump=x=>{if(x==='bad'||st==='bad')st='bad';else if(x==='warn')st='warn'};
+    const p=(t.p||'').toLowerCase();
+    if(!['none','quarantine','reject'].includes(p)){iss.push('Falta la etiqueta p= o tiene un valor inválido.');bump('bad')}
+    else if(p==='none'){iss.push('Política p=none: solo monitoriza; los correos falsificados siguen llegando. Cuando revises los informes, sube a quarantine y después a reject.');bump('warn')}
+    else if(p==='quarantine')iss.push('Política p=quarantine: los correos falsificados van a spam.');
+    else iss.push('Política p=reject: los correos falsificados se rechazan. Protección máxima.');
+    if(t.pct&&+t.pct<100){iss.push(`Solo se aplica al ${t.pct}% del correo (pct=${t.pct}).`);bump('warn')}
+    if(t.sp&&t.sp.toLowerCase()==='none'&&p!=='none'){iss.push('Los subdominios quedan sin protección (sp=none).');bump('warn')}
+    if(!t.rua&&!noMail){iss.push('No tiene rua=: no recibes informes, así que no sabrás quién envía en tu nombre.');bump('warn')}
+    if(t.rua){
+      const ext=[...new Set(t.rua.split(',').map(x=>x.trim().replace(/^mailto:/i,'').split('!')[0].split('@')[1]).filter(Boolean).map(x=>x.toLowerCase()))].filter(x=>x!==domain&&!x.endsWith('.'+domain)&&!domain.endsWith('.'+x));
+      for(const e of ext){
+        try{const a=await getTxt(`${domain}._report._dmarc.${e}`);
+          if(!a.recs.some(x=>/^v=DMARC1/i.test(x.trim()))){iss.push(`Los informes van a ${e}, pero ese dominio no ha autorizado recibirlos (falta ${domain}._report._dmarc.${e}); muchos servidores no los enviarán.`);bump('warn')}
+        }catch(e){}
+      }
+    }
+    let f=null;
+    if(st!=='ok'){
+      let nt={...t};if(p==='none'&&!noMail){nt.p='quarantine'}if(!['none','quarantine','reject'].includes(p))nt.p=noMail?'reject':'none';
+      if(nt.pct&&+nt.pct<100)delete nt.pct;if(!nt.rua&&!noMail)nt.rua=`mailto:dmarc@${domain}`;if(nt.sp==='none')delete nt.sp;
+      const order=['v','p','sp','pct','rua','ruf','fo','adkim','aspf'];
+      const keys=[...order.filter(k=>k in nt),...Object.keys(nt).filter(k=>!order.includes(k))];
+      nt.v='DMARC1';
+      f=fix('TXT','_dmarc',keys.map(k=>`${k}=${nt[k]}`).join('; '),p==='none'?'Sube a quarantine cuando los informes muestren que todo tu correo legítimo pasa SPF o DKIM.':'Sustituye tu DMARC actual por este.');
+    }
+    add('mail','DMARC',st,iss.join(' '),{rec:r,fix:f});
+  }
+
+  // ---------- MTA-STS / TLS-RPT / BIMI ----------
+  if(!noMail){
+    const st=sts.recs.filter(r=>/^v=STSv1/i.test(r.trim()));
+    if(!st.length){
+      add('mail','MTA-STS','warn','No hay MTA-STS. Sin él, un atacante en la red puede forzar que el correo hacia ti viaje sin cifrar. Requiere un TXT y un pequeño fichero en https://mta-sts.'+domain+'/.well-known/mta-sts.txt.',{w:4,fix:fix('TXT','_mta-sts',`v=STSv1; id=${new Date().toISOString().slice(0,10).replace(/-/g,'')}01`,`Publica además en https://mta-sts.${domain}/.well-known/mta-sts.txt:\nversion: STSv1\nmode: testing\n${mxl.map(m=>'mx: '+m.host).join('\n')}\nmax_age: 604800`)});
+    }else{
+      const t=parseTags(st[0]);const h=await Promise.all([dq('mta-sts.'+domain,'A'),dq('mta-sts.'+domain,'AAAA'),dq('mta-sts.'+domain,'CNAME')]);
+      const hostOk=ans(h[0],'A').length||ans(h[1],'AAAA').length||ans(h[2],'CNAME').length;
+      if(!t.id)add('mail','MTA-STS','bad','El registro MTA-STS no tiene id=.',{rec:st[0]});
+      else if(!hostOk)add('mail','MTA-STS','bad',`Hay registro MTA-STS pero mta-sts.${domain} no existe, así que la política no se puede descargar.`,{rec:st[0],fix:{text:`Crea mta-sts.${domain} apuntando a un servidor web con HTTPS válido que sirva /.well-known/mta-sts.txt.`}});
+      else add('mail','MTA-STS','ok',`Registro MTA-STS publicado y mta-sts.${domain} existe. Comprueba que la política esté en modo «enforce» cuando la hayas probado.`,{rec:st[0]});
+    }
+    const tr=tls.recs.filter(r=>/^v=TLSRPTv1/i.test(r.trim()));
+    if(!tr.length)add('mail','TLS-RPT (informes de cifrado)','warn','No hay TLS-RPT: no recibirás avisos cuando otros servidores no puedan entregarte correo cifrado.',{w:2,fix:fix('TXT','_smtp._tls',`v=TLSRPTv1; rua=mailto:tlsrpt@${domain}`,'')});
+    else if(!/rua=/i.test(tr[0]))add('mail','TLS-RPT (informes de cifrado)','bad','El registro TLS-RPT no indica a dónde enviar los informes (rua=).',{rec:tr[0]});
+    else add('mail','TLS-RPT (informes de cifrado)','ok','Recibirás informes de fallos de cifrado TLS.',{rec:tr[0]});
+  }
+  const bl=bimi.recs.filter(r=>/^v=BIMI1/i.test(r.trim()));
+  if(bl.length)add('mail','BIMI (logotipo en la bandeja)','ok','Tienes BIMI: tu logotipo puede mostrarse junto a tus correos en los clientes compatibles.',{rec:bl[0]});
+  else if(!noMail)add('mail','BIMI (logotipo en la bandeja)','info','Sin BIMI. Es opcional: permite mostrar tu logotipo en Gmail, Yahoo o Apple Mail. Requiere DMARC en quarantine o reject.');
+
+  const tot=C.reduce((s,c)=>s+c.w,0);
+  const score=Math.max(0,100-tot);
+  const grade=score>=90?'A':score>=75?'B':score>=60?'C':score>=45?'D':score>=30?'E':'F';
+  return {domain,checks:C,fixes:FIX,score,grade,prov,noMail};
+}
+//LOGIC-END
+
+if(typeof document!=='undefined'){
+  const BRAND=Object.assign({name:'Netymedia',web:'https://www.netymedia.com',email:'compras@netymedia.com',phone:'',city:'Zaragoza',logo:'',legalUrl:'',privacyUrl:''},window.DNSALUD_BRAND||{});
+  const $=id=>document.getElementById(id);
+  const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const GUIDE={"ns-soa": {"nav": "NS y SOA", "short": "Los registros NS indican qué servidores guardan la «agenda» DNS de tu dominio. El SOA es la ficha técnica de esa zona: quién la administra, su número de versión y cuánto tiempo se guardan las respuestas."}, "mx": {"nav": "MX", "short": "El MX (Mail eXchanger) indica a qué servidores hay que entregar los correos dirigidos a tu dominio. Sin MX correcto, el correo que te envían rebota o se pierde."}, "spf": {"nav": "SPF", "short": "El SPF es una lista pública de los servidores autorizados a enviar correo con tu dominio. Los servidores de destino la consultan para decidir si un mensaje es legítimo o sospechoso."}, "dkim": {"nav": "DKIM", "short": "DKIM firma criptográficamente cada correo que envías. El destinatario comprueba la firma con una clave pública publicada en tu DNS y sabe que el mensaje es tuyo y no se ha alterado."}, "dmarc": {"nav": "DMARC", "short": "DMARC une SPF y DKIM con el remitente que ve el usuario y dice a los servidores qué hacer con los correos falsos que usan tu dominio: nada, enviarlos a spam o rechazarlos. Además te manda informes."}, "mta-sts": {"nav": "MTA-STS", "short": "MTA-STS obliga a los servidores que te envían correo a usar una conexión cifrada y verificada. Sin él, un atacante en la red podría forzar que tu correo viaje sin cifrar."}, "tls-rpt": {"nav": "TLS-RPT", "short": "TLS-RPT pide a los demás servidores que te envíen un informe diario cuando tengan problemas para entregarte correo cifrado. Es la alarma que acompaña a MTA-STS."}, "bimi": {"nav": "BIMI", "short": "BIMI permite que tu logotipo aparezca junto a tus correos en Gmail, Apple Mail o Yahoo. Es opcional y solo funciona si tu DMARC ya está en quarantine o reject."}, "dnssec": {"nav": "DNSSEC", "short": "DNSSEC firma las respuestas de tu DNS para que nadie pueda falsificarlas y desviar a tus visitantes o tu correo. Se activa en tu proveedor DNS y se completa con un registro DS en el registrador."}, "caa": {"nav": "CAA", "short": "El CAA es una lista blanca de las autoridades de certificación que pueden emitir certificados SSL para tu dominio. Evita que alguien consiga un certificado válido a tu nombre en otra autoridad."}};
+  GUIDE.web={nav:'A, AAAA y CNAME',short:'Los registros A y AAAA indican la dirección IP del servidor donde está tu web; un CNAME es un alias que apunta a otro nombre. Así es como el navegador encuentra tu página.'};
+  const SLUG={'Servidores de nombres (NS)':'ns-soa','Registro SOA':'ns-soa','MX (recepción de correo)':'mx','SPF':'spf','DKIM (firma de correo)':'dkim','DMARC':'dmarc','MTA-STS':'mta-sts','TLS-RPT (informes de cifrado)':'tls-rpt','BIMI (logotipo en la bandeja)':'bimi','DNSSEC':'dnssec','CAA (autoridades de certificación)':'caa','Web':'web'};
+  const SOA_SHORT='El SOA es la ficha técnica de la zona DNS: el servidor principal, el correo del responsable, el número de versión y cuánto tiempo se guardan en caché las respuestas negativas.';
+  function whatIs(title){
+    const slug=SLUG[title];if(!slug)return '';
+    const g=GUIDE[slug];const txt=title==='Registro SOA'?SOA_SHORT:g.short;
+    const href=slug==='web'?'guia/#web':`guia/${slug}.html`;
+    return `<details class="what"><summary>¿Qué es esto?</summary><div><p>${txt}</p><a href="${href}">Guía completa: ${esc(g.nav)} →</a></div></details>`;
+  }
+  // Solo se aceptan enlaces http(s) o rutas relativas: evita enlaces javascript:/data: aunque alguien manipule config.js
+  const safeUrl=u=>{u=String(u||'').trim();if(/^https?:\/\/[^\s"'<>]+$/i.test(u))return u;if(/^[a-z0-9._\/-]+$/i.test(u)&&!u.includes('..'))return u;return ''};
+  const LBL={ok:'Correcto',warn:'Mejorable',bad:'Incorrecto',info:'Info',wait:'Pendiente'};
+  const SECS=[['mail','Correo electrónico',['MX (recepción de correo)','SPF','DKIM (firma de correo)','DMARC','MTA-STS','TLS-RPT (informes de cifrado)','BIMI (logotipo en la bandeja)']],['dom','Dominio y DNS',['Servidores de nombres (NS)','Registro SOA','DNSSEC','CAA (autoridades de certificación)','Web']]];
+  let last=null;
+  const toast=m=>{const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('on'),1800)};
+  async function copy(text){try{await navigator.clipboard.writeText(text);toast('Copiado')}catch(e){const ta=document.createElement('textarea');ta.value=text;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');toast('Copiado')}catch(_){toast('No se pudo copiar')}ta.remove()}}
+  const copyBtn=v=>`<button class="copy" type="button" data-copy="${esc(v)}" aria-label="Copiar">Copiar</button>`;
+
+  function renderSheet(checks){
+    $('out').innerHTML=SECS.map(([k,name,order])=>{
+      const items=checks?checks.filter(c=>c.sec===k):order.map(t=>({title:t,st:'wait',msg:''}));
+      if(!items.length)return '';
+      return `<section class="grp"><h2>${name}</h2>${items.map(c=>`<div class="row ${c.st}"><span class="pill">${LBL[c.st]}</span><div><h3>${esc(c.title)}</h3>${whatIs(c.title)}${c.msg?`<p>${esc(c.msg)}</p>`:''}${c.rec?`<code class="rec">${esc(c.rec).replace(/\n/g,'<br>')}</code>`:''}${c.fix?`<div class="fix"><strong>Cómo arreglarlo</strong>${c.fix.value?`<div class="line"><code>${esc(c.fix.type)} · ${esc(c.fix.host)} → ${esc(c.fix.value)}</code>${copyBtn(c.fix.value)}</div>${c.fix.why?`<p style="margin-top:6px;white-space:pre-line">${esc(c.fix.why)}</p>`:''}`:`<p>${esc(c.fix.text)}</p>`}</div>`:''}</div></div>`).join('')}</section>`;
+    }).join('');
+  }
+  function renderSeal(r){
+    const g=$('sealg'),seal=$('seal');
+    const col=!r?'var(--mute)':r.score>=75?'var(--ok)':r.score>=45?'var(--warn)':'var(--bad)';
+    g.style.color=col;$('grade').textContent=r?r.grade:'–';$('score').textContent=r?`${r.score} / 100`:'sin analizar';
+    seal.setAttribute('aria-label',r?`Nota ${r.grade}, ${r.score} sobre 100`:'Nota pendiente');
+    seal.classList.remove('stamp');void seal.getBoundingClientRect();if(r)seal.classList.add('stamp');
+  }
+  function render(r){
+    last=r;renderSeal(r);
+    const cnt=k=>r.checks.filter(c=>c.st===k).length;
+    $('nok').textContent=cnt('ok');$('nwarn').textContent=cnt('warn');$('nbad').textContent=cnt('bad');$('ninfo').textContent=cnt('info');
+    $('sdom').textContent=r.domain;
+    const bad=cnt('bad'),warn=cnt('warn');
+    $('stitle').textContent=bad?`${bad} problema${bad>1?'s':''} que corregir${warn?` y ${warn} mejora${warn>1?'s':''} recomendada${warn>1?'s':''}`:''}.`:warn?`Bien configurado, con ${warn} mejora${warn>1?'s':''} recomendada${warn>1?'s':''}.`:'Todo en orden. Dominio sano.';
+    $('stext').textContent=(r.noMail?'Este dominio no recibe correo. ':r.prov?`Correo alojado en ${r.prov.name}. `:'')+`Revisión hecha el ${new Date().toLocaleString('es-ES',{dateStyle:'long',timeStyle:'short'})}.`;
+    $('acts').classList.remove('hidden');
+    renderSheet(r.checks);
+    const fx=r.fixes;
+    $('fixgrp').classList.toggle('hidden',!fx.length);
+    renderCta(r);$('disc').classList.remove('hidden');
+    $('fixtb').innerHTML=fx.map(f=>`<tr><td class="t">${esc(f.type)}</td><td><code>${esc(f.host)}</code></td><td><code>${esc(f.value)}</code></td><td>${copyBtn(f.value)}</td></tr>`).join('');
+  }
+  function renderCta(r){
+    const bad=r.checks.filter(c=>c.st==='bad').length,warn=r.checks.filter(c=>c.st==='warn').length,n=bad+warn;
+    const subj=n?`Arreglar los DNS de ${r.domain} (nota ${r.grade})`:`Mantenimiento de los DNS de ${r.domain}`;
+    const body=`Hola, equipo de ${BRAND.name}:\n\nHe revisado mi dominio ${r.domain} con DNSalud y me gustaría que me ayudarais${n?' a corregir lo que ha detectado':' a mantenerlo así'}.\n\nNombre:\nEmpresa:\nTeléfono:\n\n--- Informe DNSalud ---\n${report(r)}`;
+    let mail=`mailto:${BRAND.email}?subject=${encodeURIComponent(subj)}&body=${encodeURIComponent(body)}`;
+    if(mail.length>1900)mail=`mailto:${BRAND.email}?subject=${encodeURIComponent(subj)}&body=${encodeURIComponent(body.slice(0,1100)+'\n[…informe recortado; pegad el completo con «Copiar informe»]')}`;
+    const tel=BRAND.phone?`<a class="b s" href="tel:${esc(BRAND.phone.replace(/\s/g,''))}">Llamar al ${esc(BRAND.phone)}</a>`:`<a class="b s" href="${esc(BRAND.web)}" rel="noopener">Conocer ${esc(BRAND.name)}</a>`;
+    let h,t,cls='cta';
+    if(bad){h=`Tu dominio tiene ${bad} fallo${bad>1?'s':''} que pueden mandar tu correo a spam o permitir que te suplanten.`;t=`Te enviamos al momento un informe en PDF con cada cambio que tienes que hacer, el valor exacto de cada registro e instrucciones para tu proveedor, paso a paso.`}
+    else if(warn){h=`Está bien, pero puedes blindarlo: ${warn} mejora${warn>1?'s':''} pendiente${warn>1?'s':''}.`;t=`Te enviamos al momento un informe en PDF con los registros exactos y un calendario para llegar a DMARC en rechazo sin perder correo legítimo.`}
+    else{h='Tu dominio está sano. ¿Lo mantenemos así?';t=`Un cambio de proveedor o una nueva herramienta de envío pueden romper el SPF o el DKIM. En ${BRAND.name} lo vigilamos y te avisamos.`;cls+=' soft'}
+    const contratar=`contratar/?d=${encodeURIComponent(r.domain)}`;
+    const prim=n?`<a class="b p" href="${esc(contratar)}">Quiero el informe para arreglarlo</a>`:`<a class="b p" href="${esc(mail)}">Quiero que lo vigiléis</a>`;
+    const sec=n?(BRAND.email?`<a class="b s" href="${esc(mail)}">Prefiero que lo hagáis vosotros</a>`:tel):tel;
+    const nota=n?'Informe personalizado en PDF · entrega inmediata':`Se abrirá tu correo con el informe ya escrito · ${esc(BRAND.email)}`;
+    $('cta').innerHTML=`<aside class="${cls}" aria-label="Ayuda de ${esc(BRAND.name)}"><div><h2>${esc(h)}</h2><p>${esc(t)}</p></div><div class="btns">${prim}${sec}<small>${nota}</small></div></aside>`;
+  }
+  function report(r){
+    const L=[`DNSalud · Informe de ${r.domain}`,`Nota: ${r.grade} (${r.score}/100) · ${new Date().toLocaleString('es-ES')}`,''];
+    for(const [k,name] of SECS){L.push('== '+name+' ==');for(const c of r.checks.filter(c=>c.sec===k)){L.push(`[${LBL[c.st]}] ${c.title}: ${c.msg}`);if(c.rec)L.push('   Actual: '+c.rec.replace(/\n/g,' | '));if(c.fix)L.push('   Arreglo: '+(c.fix.value?`${c.fix.type} ${c.fix.host} → ${c.fix.value}`:c.fix.text))}L.push('')}
+    L.push('Resultado orientativo basado en el DNS público en el momento de la consulta. Comprueba los registros sugeridos con tu proveedor antes de aplicarlos.');
+    return L.join('\n');
+  }
+  async function run(v){
+    const d=normDomain(v);const err=$('err');err.style.display='none';
+    if(!d){err.textContent='Escribe un dominio válido, por ejemplo: tudominio.es';err.style.display='block';return}
+    $('d').value=d;$('go').disabled=true;$('go').textContent='Analizando…';
+    $('sdom').textContent=d;$('cta').innerHTML='';$('disc').classList.add('hidden');$('stitle').textContent='Revisando registros…';$('stext').textContent='Consultando NS, MX, SPF, DKIM, DMARC, MTA-STS, DNSSEC y CAA.';
+    renderSeal(null);renderSheet(null);$('fixgrp').classList.add('hidden');
+    try{history.replaceState(null,'','?d='+encodeURIComponent(d))}catch(e){}
+    try{
+      cache.clear();
+      const sel=$('sel').value.split(/[\s,;]+/).map(s=>s.trim().toLowerCase()).filter(s=>/^[a-z0-9._-]+$/.test(s));
+      const r=await analyze(d,sel);
+      if(r.error){err.textContent=r.error;err.style.display='block';$('stitle').textContent='No se pudo revisar.';$('stext').textContent='';}
+      else render(r);
+    }catch(e){err.textContent=e.message+'. Comprueba tu conexión o que tu red no bloquee DNS sobre HTTPS.';err.style.display='block';$('stitle').textContent='No se pudo revisar.'}
+    finally{$('go').disabled=false;$('go').textContent='Analizar'}
+  }
+  $('f').addEventListener('submit',e=>{e.preventDefault();run($('d').value)});
+  $('again').addEventListener('click',()=>last&&run(last.domain));
+  $('cpRep').addEventListener('click',()=>last&&copy(report(last)));
+  document.addEventListener('click',e=>{
+    const b=e.target.closest('[data-copy]');if(b){copy(b.dataset.copy);return}
+    const x=e.target.closest('[data-ex]');if(x){e.preventDefault();run(x.dataset.ex)}
+  });
+  BRAND.web=safeUrl(BRAND.web)||'#';BRAND.legalUrl=safeUrl(BRAND.legalUrl);BRAND.privacyUrl=safeUrl(BRAND.privacyUrl);BRAND.logo=safeUrl(BRAND.logo);
+  BRAND.phone=String(BRAND.phone||'').replace(/[^0-9+ ]/g,'').slice(0,20);BRAND.email=/^[^\s@<>"']{1,64}@[a-z0-9.-]{1,190}$/i.test(BRAND.email||'')?BRAND.email:'';
+  $('byLink').href=BRAND.web;$('fLink').href=BRAND.web;$('fLink').textContent=BRAND.name;
+  $('legalExt').innerHTML=[BRAND.legalUrl&&['Aviso legal',BRAND.legalUrl],BRAND.privacyUrl&&['Política de privacidad',BRAND.privacyUrl]].filter(Boolean).map(([t,u])=>` · <a href="${esc(u)}" rel="noopener" style="color:var(--teal)">${t} de ${esc(BRAND.name)}</a>`).join('');
+  $('fCity').textContent=BRAND.city?` (${BRAND.city})`:'';
+  if(BRAND.logo){const im=new Image();im.src=BRAND.logo;im.alt=BRAND.name;$('byLogo').appendChild(im)}
+  else $('byLogo').innerHTML=`<span class="wm">${esc(BRAND.name.toLowerCase())}</span>`;
+  $('fContact').textContent=['¿Dudas? Escríbenos a '+BRAND.email,BRAND.phone&&'o llámanos al '+BRAND.phone].filter(Boolean).join(' ')+'.';
+  $('learnCards').innerHTML=`<a href="guia/"><b>Conceptos básicos</b><span>Qué es el DNS, registrador y proveedor, TTL y glosario.</span></a>`+Object.entries(GUIDE).filter(([k])=>k!=='web').map(([k,g])=>`<a href="guia/${k}.html"><b>${esc(g.nav)}</b><span>${esc(g.short.split('. ')[0].replace(/\.$/,''))}.</span></a>`).join('');
+  renderSheet(null);
+  let init='';try{init=new URLSearchParams(location.search).get('d')||location.hash.slice(1)}catch(e){}
+  if(init)run(init);
+}
+}
+</script>
+</body>
+</html>

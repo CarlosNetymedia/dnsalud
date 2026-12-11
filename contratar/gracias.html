@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' ; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: https:; connect-src 'self' https://cloudflare-dns.com https://dns.google; form-action 'self'; base-uri 'none'; object-src 'none'; upgrade-insecure-requests">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tu informe · DNSalud</title>
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#0b5d63">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%230b5d63'/%3E%3Cpath d='M20 33l8 8 16-18' stroke='white' stroke-width='6' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Text:wght@400;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="contratar.css">
+<link rel="stylesheet" href="gracias.css">
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a class="brand" href="../"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="29" fill="none" stroke="#fff" stroke-width="4"/><path d="M20 33l8 8 16-18" stroke="#fff" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>DNSalud</a>
+  <nav class="topnav"><a href="../">Analizar dominio</a><a href="../guia/">Guías DNS</a><a class="by" data-brand-link href="#" rel="noopener"><span>por</span><span id="byLogo"></span></a></nav>
+</div></header>
+<main class="band"><div class="wrap estado">
+  <div class="icono" id="icono" aria-hidden="true"><span class="spin"></span></div>
+  <p class="kicker" id="kicker">Pago recibido</p>
+  <h1 id="titulo">Estamos preparando tu informe…</h1>
+  <p class="lead" id="texto">Analizamos ahora mismo el DNS de tu dominio. Suele tardar menos de un minuto; no cierres esta página.</p>
+  <div id="acciones" class="acciones hidden"><a id="descargar" class="btn" href="#">Descargar el informe (PDF)</a><a class="btn sec" id="comprobar" href="../">Comprobar mi dominio</a></div>
+  <dl class="datos hidden" id="datos"><div><dt>Dominio</dt><dd id="dDom"></dd></div><div><dt>Referencia</dt><dd id="dRef"></dd></div><div><dt>Copia enviada a</dt><dd id="dMail"></dd></div></dl>
+  <p class="note" id="pie">Si tienes cualquier problema, escríbenos indicando la referencia de tu pedido<span id="contacto"></span>.</p>
+</div></main>
+<footer class="band"><div class="wrap"><p><strong>DNSalud</strong> es un servicio de <a data-brand-link href="#" data-brand-name rel="noopener">Netymedia</a>. <a href="../condiciones/">Condiciones de contratación</a> · <a href="../aviso/">Aviso y descargo de responsabilidad</a></p></div></footer>
+<script src="../config.js"></script>
+<script src="gracias.js"></script>
+</body>
+</html>

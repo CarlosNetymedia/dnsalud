@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-F5jUNoKZrDUg+OI2JRreiYTxwAPHXD1wytT/gvSWONw=' 'sha256-NlIPViALwvNXrUbl8O/kOrXWVcQzqr8tRsN7x5eIDMk='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: https:; connect-src 'self' https://cloudflare-dns.com https://dns.google; form-action 'self'; base-uri 'none'; object-src 'none'; upgrade-insecure-requests">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Guía del DNS de tu dominio · DNSalud</title>
+<meta name="description" content="Aprende qué es cada registro DNS de tu dominio y cómo configurarlo bien: MX, SPF, DKIM, DMARC, MTA-STS, TLS-RPT, BIMI, DNSSEC y CAA.">
+<meta property="og:title" content="Guía del DNS de tu dominio">
+<meta property="og:description" content="Aprende qué es cada registro DNS de tu dominio y cómo configurarlo bien: MX, SPF, DKIM, DMARC, MTA-STS, TLS-RPT, BIMI, DNSSEC y CAA.">
+<meta property="og:type" content="article">
+<meta name="theme-color" content="#0b5d63">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%230b5d63'/%3E%3Cpath d='M20 33l8 8 16-18' stroke='white' stroke-width='6' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Text:wght@400;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: manual técnico claro, en castellano llano, con analogías.
+   IDEA: la ficha técnica de un manual de referencia, hermana de la hoja de inspección del analizador.
+   PICTURE: el bloque «En resumen» y los ejemplos de registro reales, como fichas.
+   COLOUR and TYPE: blanco, tinta, verde azulado #0b5d63; Libre Caslon para títulos, Inter para texto.
+   LAYOUT: cabecera de marca, título y resumen, índice de secciones, texto a 72ch con índice lateral de guías. */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0d1416);--paper:light-dark(#f6f7f6,#121c1e);--ink:light-dark(#14161a,#e4ebeb);
+--mute:light-dark(#5b6267,#93a2a4);--rule:light-dark(#d9dcdc,#24363a);--teal:light-dark(#0b5d63,#62b9bf);--teal-bg:light-dark(#e3f0f0,#0f2a2d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere;font:14px/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+p code,li code,td code{background:var(--paper);border:1px solid var(--rule);border-radius:4px;padding:0 4px}
+html{scroll-padding-top:24px}
+h1,h2{font-family:"Libre Caslon Text",Georgia,serif;font-weight:400;line-height:1.1;text-wrap:balance;margin:0}
+a{color:var(--teal)}
+header.top{background:#0b5d63;color:#fff;padding:14px max(5vw,16px)}
+header.top .wrap{display:flex;align-items:center;gap:10px 20px;justify-content:space-between;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:19px;color:#fff;text-decoration:none}
+.brand svg{width:30px;height:30px}
+.topnav{display:flex;align-items:center;gap:18px;flex-wrap:wrap;font-size:15px}
+.topnav a{color:#fff;text-decoration:none;padding:8px 0}.topnav a:hover{text-decoration:underline}
+.by{display:flex;align-items:center;gap:8px;color:#fff;text-decoration:none;font-size:14px;opacity:.95}
+.by img{height:24px;width:auto;display:block}.wm{font:700 17px/1 Inter,sans-serif;letter-spacing:-.02em}
+.hero{background:var(--paper);border-bottom:1px solid var(--rule)}
+.crumbs{font-size:14px;color:var(--mute);margin-bottom:14px}.crumbs a{color:var(--mute)}
+.hero h1{font-size:clamp(32px,4.4vw,50px);max-width:22ch}
+.lead{font-size:18px;color:var(--mute);max-width:66ch;margin:14px 0 0}
+.resumen{margin-top:24px;background:var(--bg);border:1px solid var(--rule);border-left:4px solid #0b5d63;border-radius:10px;padding:16px 20px;max-width:820px}
+.resumen strong{font-size:14px;color:var(--teal)}
+.resumen ul{margin:6px 0 0;padding-left:20px}.resumen li{margin:4px 0}
+.toc{display:flex;gap:6px 18px;flex-wrap:wrap;font-size:15px;margin-top:20px}
+.toc a{text-decoration:none;padding:6px 0;font-weight:500}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 240px;gap:56px;align-items:start}
+article{max-width:760px}
+article section{padding-top:8px;margin-bottom:34px}
+article h2{font-size:clamp(25px,2.6vw,32px);margin:0 0 12px;padding-bottom:8px;border-bottom:1px solid var(--rule)}
+article li{margin:6px 0}
+.code{position:relative;margin:16px 0;background:var(--paper);border:1px solid var(--rule);border-radius:10px}
+.code .cl{display:block;font-size:13px;color:var(--mute);padding:10px 14px 0;font-weight:500}
+.code pre{margin:0;padding:10px 14px 14px;padding-right:90px}
+.copy{position:absolute;top:8px;right:8px;font:600 13px Inter,sans-serif;height:36px;min-width:44px;padding:0 12px;border:0;border-radius:8px;background:var(--teal-bg);color:var(--teal);cursor:pointer}
+.copy:focus-visible,a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+table{width:100%;border-collapse:collapse;font-size:15px;margin:14px 0}
+th{text-align:left;font-weight:600;font-size:13px;color:var(--mute);border-bottom:2px solid var(--ink);padding:8px 10px}
+td{border-bottom:1px solid var(--rule);padding:10px;vertical-align:top}
+td:first-child{white-space:nowrap}
+.tip{background:var(--teal-bg);border-radius:10px;padding:14px 18px;font-size:16px}
+.note{font-size:14px;color:var(--mute)}
+aside.side{position:sticky;top:24px;font-size:15px}
+aside.side strong{display:block;font-size:13px;color:var(--mute);margin-bottom:6px}
+aside.side a{display:block;padding:7px 10px;border-radius:8px;text-decoration:none;color:var(--ink)}
+aside.side a:hover{background:var(--paper)}aside.side a.on{background:var(--teal-bg);color:var(--teal);font-weight:600}
+.refs{font-size:15px}
+.btnc{display:inline-flex;align-items:center;min-height:48px;padding:0 20px;border-radius:10px;background:#0b5d63;color:#fff;text-decoration:none;font-weight:600;margin-top:10px}
+.pn{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:10px 0 0}
+.pn a{display:block;border:1px solid var(--rule);border-radius:10px;padding:12px 16px;text-decoration:none}
+.pn a span{display:block;font-size:13px;color:var(--mute)}.pn a b{font-weight:600}
+.pn a.n{text-align:right}
+.cta{background:#0b5d63;color:#fff;border-radius:14px;padding:clamp(20px,3vw,32px);margin-top:20px}
+.cta h2{color:#fff;font-size:clamp(24px,2.8vw,32px);border:0;padding:0}
+.cta p{opacity:.9;margin:8px 0 16px}
+.cta form{display:flex;gap:10px;flex-wrap:wrap}
+.cta input{flex:1 1 220px;font:16px Inter,sans-serif;height:52px;padding:0 16px;border:0;border-radius:10px}
+.cta button{font:600 16px Inter,sans-serif;height:52px;padding:0 22px;border-radius:10px;border:1.5px solid #fff;background:#fff;color:#0b5d63;cursor:pointer}
+.cta small{display:block;margin-top:12px;opacity:.85;font-size:14px}.cta small a{color:#fff}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px;margin:8px 0 40px}
+.cards a{display:block;border:1px solid var(--rule);border-radius:12px;padding:18px;text-decoration:none;color:var(--ink);background:var(--bg)}
+.cards a:hover{border-color:var(--teal)}
+.cards b{display:block;font:400 22px/1.15 "Libre Caslon Text",Georgia,serif;color:var(--teal);margin-bottom:6px}
+.cards span{font-size:15px;color:var(--mute)}
+footer{border-top:1px solid var(--rule);color:var(--mute);font-size:14px}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:99px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none}.toast.on{opacity:1}
+@media(max-width:900px){.layout{grid-template-columns:minmax(0,1fr)}aside.side{position:static}aside.side nav{display:flex;flex-wrap:wrap;gap:4px}}
+@media(max-width:600px){body{font-size:16px}.pn{grid-template-columns:1fr}.pn a.n{text-align:left}
+table{font-size:13px}td:first-child{white-space:normal}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-7em;white-space:normal;color:var(--mute);font-weight:500}.stack td:empty{display:none}}
+@media(prefers-reduced-motion:reduce){.toast{transition:none}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a class="brand" href="../"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="29" fill="none" stroke="#fff" stroke-width="4"/><path d="M20 33l8 8 16-18" stroke="#fff" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>DNSalud</a>
+  <nav class="topnav"><a href="../">Analizar dominio</a><a href="./">Guías</a><a class="by" data-brand-link href="#" rel="noopener"><span>por</span><span id="byLogo"></span></a></nav>
+</div></header>
+
+<div class="hero band"><div class="wrap">
+  <div class="crumbs"><a href="../">DNSalud</a> › Guías</div>
+  <h1>Guía del DNS de tu dominio</h1>
+  <p class="lead">Todo lo que necesitas saber para que tu web funcione, tu correo llegue a la bandeja de entrada y nadie pueda suplantar tu dominio. Explicado en castellano, con ejemplos que puedes copiar.</p>
+  <nav class="toc scroll" aria-label="En esta página"><a href="#registros">Guías por registro</a><a href="#dns">Qué es el DNS</a><a href="#quien">Registrador y proveedor DNS</a><a href="#web">Registros de la web: A, AAAA y CNAME</a><a href="#correo">Los tres pilares del correo seguro</a><a href="#glosario">Glosario rápido</a></nav>
+</div></div>
+<main class="band"><div class="wrap">
+  <section id="registros"><h2 style="font-size:clamp(25px,2.6vw,32px);margin-bottom:14px">Guías por registro</h2><div class="cards"><a href="ns-soa.html"><b>NS y SOA</b><span>Los registros NS indican qué servidores guardan la «agenda» DNS de tu dominio. El SOA es la ficha técnica de esa zona: quién la administra, su número de versión y cuánto tiempo se guardan las respuestas.</span></a><a href="mx.html"><b>MX</b><span>El MX (Mail eXchanger) indica a qué servidores hay que entregar los correos dirigidos a tu dominio. Sin MX correcto, el correo que te envían rebota o se pierde.</span></a><a href="spf.html"><b>SPF</b><span>El SPF es una lista pública de los servidores autorizados a enviar correo con tu dominio. Los servidores de destino la consultan para decidir si un mensaje es legítimo o sospechoso.</span></a><a href="dkim.html"><b>DKIM</b><span>DKIM firma criptográficamente cada correo que envías. El destinatario comprueba la firma con una clave pública publicada en tu DNS y sabe que el mensaje es tuyo y no se ha alterado.</span></a><a href="dmarc.html"><b>DMARC</b><span>DMARC une SPF y DKIM con el remitente que ve el usuario y dice a los servidores qué hacer con los correos falsos que usan tu dominio: nada, enviarlos a spam o rechazarlos. Además te manda informes.</span></a><a href="mta-sts.html"><b>MTA-STS</b><span>MTA-STS obliga a los servidores que te envían correo a usar una conexión cifrada y verificada. Sin él, un atacante en la red podría forzar que tu correo viaje sin cifrar.</span></a><a href="tls-rpt.html"><b>TLS-RPT</b><span>TLS-RPT pide a los demás servidores que te envíen un informe diario cuando tengan problemas para entregarte correo cifrado. Es la alarma que acompaña a MTA-STS.</span></a><a href="bimi.html"><b>BIMI</b><span>BIMI permite que tu logotipo aparezca junto a tus correos en Gmail, Apple Mail o Yahoo. Es opcional y solo funciona si tu DMARC ya está en quarantine o reject.</span></a><a href="dnssec.html"><b>DNSSEC</b><span>DNSSEC firma las respuestas de tu DNS para que nadie pueda falsificarlas y desviar a tus visitantes o tu correo. Se activa en tu proveedor DNS y se completa con un registro DS en el registrador.</span></a><a href="caa.html"><b>CAA</b><span>El CAA es una lista blanca de las autoridades de certificación que pueden emitir certificados SSL para tu dominio. Evita que alguien consiga un certificado válido a tu nombre en otra autoridad.</span></a></div></section>
+  <div class="layout"><article><section id="dns"><h2>Qué es el DNS</h2><p>El <strong>DNS</strong> (<em>Domain Name System</em>) es la agenda de internet: traduce nombres como <code>tudominio.es</code> en direcciones que entienden las máquinas, y dice dónde está tu web, a qué servidor va tu correo y quién puede enviar correo en tu nombre.</p><p>Si vienes de las bases de datos clásicas, piensa en el DNS como una tabla de dBASE repartida por miles de servidores: cada fila es un <strong>registro</strong> con un nombre, un tipo, un valor y un TTL, y el tipo dice cómo interpretar el valor.</p><div class="code"><span class="cl">Una zona DNS, simplificada</span><pre><code>nombre              TTL    tipo   valor
+tudominio.es.       3600   A      203.0.113.10
+www.tudominio.es.   3600   CNAME  tudominio.es.
+tudominio.es.       3600   MX     10 mx1.proveedor.com.
+tudominio.es.       3600   TXT    &quot;v=spf1 include:proveedor.com ~all&quot;</code></pre><button class="copy" type="button" data-copy="nombre              TTL    tipo   valor
+tudominio.es.       3600   A      203.0.113.10
+www.tudominio.es.   3600   CNAME  tudominio.es.
+tudominio.es.       3600   MX     10 mx1.proveedor.com.
+tudominio.es.       3600   TXT    &quot;v=spf1 include:proveedor.com ~all&quot;">Copiar</button></div></section><section id="quien"><h2>Registrador y proveedor DNS</h2><p>Son dos papeles que pueden estar en la misma empresa o en distintas:</p><ul><li><strong>Registrador:</strong> donde compraste y renuevas el dominio. Allí se indica qué servidores de nombres (NS) lo gestionan y se publica el registro DS de DNSSEC.</li><li><strong>Proveedor DNS:</strong> quien aloja la zona con todos tus registros. Es donde se editan MX, SPF, DKIM, DMARC y demás.</li></ul><p>Para saber cuál es tu proveedor DNS, mira los NS en el análisis de DNSalud.</p></section><section id="web"><h2>Registros de la web: A, AAAA y CNAME</h2><div class="scroll"><table class=""><thead><tr><th>Tipo</th><th>Qué contiene</th><th>Ejemplo</th></tr></thead><tbody><tr><td><code>A</code></td><td>Dirección IPv4 del servidor.</td><td><code>203.0.113.10</code></td></tr><tr><td><code>AAAA</code></td><td>Dirección IPv6.</td><td><code>2001:db8::10</code></td></tr><tr><td><code>CNAME</code></td><td>Alias de otro nombre.</td><td><code>www → tudominio.es</code></td></tr></tbody></table></div><ul><li>Un nombre con CNAME no puede tener ningún otro registro. Por eso el dominio raíz (<code>@</code>) no puede ser un CNAME: algunos proveedores ofrecen ALIAS, ANAME o «CNAME flattening» para ello.</li><li>Asegúrate de que tanto <code>tudominio.es</code> como <code>www.tudominio.es</code> funcionan y que uno redirige al otro.</li></ul></section><section id="correo"><h2>Los tres pilares del correo seguro</h2><p>Para que tus correos lleguen a la bandeja de entrada y nadie pueda suplantarte necesitas tres registros que trabajan juntos:</p><div class="scroll"><table class=""><thead><tr><th>Registro</th><th>Pregunta que responde</th></tr></thead><tbody><tr><td><a href="spf.html">SPF</a></td><td>¿Este servidor está autorizado a enviar correo de este dominio?</td></tr><tr><td><a href="dkim.html">DKIM</a></td><td>¿El mensaje está firmado por el dominio y no se ha alterado?</td></tr><tr><td><a href="dmarc.html">DMARC</a></td><td>¿Coinciden con el remitente visible? Si no, ¿qué hago con el correo?</td></tr></tbody></table></div><p>Después vienen las capas extra: <a href="mta-sts.html">MTA-STS</a> y <a href="tls-rpt.html">TLS-RPT</a> para el cifrado, y <a href="bimi.html">BIMI</a> para mostrar tu logo.</p></section><section id="glosario"><h2>Glosario rápido</h2><div class="scroll"><table class="stack"><thead><tr><th>Término</th><th>Significado</th></tr></thead><tbody><tr><td>Zona</td><td>Conjunto de registros de un dominio que gestiona un proveedor DNS.</td></tr><tr><td>TTL</td><td>Segundos que una respuesta puede guardarse en caché.</td></tr><tr><td>Propagación</td><td>El tiempo que tardan en caducar las cachés tras un cambio; depende del TTL.</td></tr><tr><td>Resolutor</td><td>Servidor que hace las consultas DNS por ti (el de tu operador, 1.1.1.1, 8.8.8.8…).</td></tr><tr><td>@</td><td>En los paneles DNS, el propio dominio raíz.</td></tr><tr><td>Return-Path</td><td>Dirección técnica de rebotes del correo; la que comprueba SPF.</td></tr><tr><td>Alineación</td><td>Que el dominio comprobado por SPF o DKIM coincida con el del «De:»; lo exige DMARC.</td></tr></tbody></table></div></section><aside class="cta" aria-label="Analiza tu dominio">
+  <h2>Comprueba tu dominio ahora</h2>
+  <p>DNSalud revisa todos estos registros en segundos y te dice exactamente qué tienes que corregir.</p>
+  <form id="qf"><label for="qd" style="position:absolute;left:-9999px">Dominio</label><input id="qd" maxlength="253" placeholder="tudominio.es" autocapitalize="off" spellcheck="false" inputmode="url"><button type="submit">Analizar</button></form>
+  <small>¿Prefieres que lo hagamos nosotros? En <a data-brand-link href="#" data-brand-name rel="noopener">Netymedia</a> lo configuramos por ti. <span id="brandContact"></span></small>
+</aside></article><aside class="side"><strong>Todas las guías</strong><nav><a href="./" class="on">Conceptos básicos</a><a href="ns-soa.html">NS y SOA</a><a href="mx.html">MX</a><a href="spf.html">SPF</a><a href="dkim.html">DKIM</a><a href="dmarc.html">DMARC</a><a href="mta-sts.html">MTA-STS</a><a href="tls-rpt.html">TLS-RPT</a><a href="bimi.html">BIMI</a><a href="dnssec.html">DNSSEC</a><a href="caa.html">CAA</a></nav></aside></div>
+</div></main>
+<footer class="band"><div class="wrap">
+  <p><strong>DNSalud</strong> es un servicio gratuito de <a data-brand-link href="#" data-brand-name rel="noopener">Netymedia</a>. La información es orientativa: confirma siempre los valores concretos en la documentación de tu proveedor antes de cambiar tu DNS.</p>
+  <p><a href="../aviso/">Aviso y descargo de responsabilidad</a><span class="legal-ext"></span></p>
+</div></footer>
+<div class="toast" id="toast" role="status"></div>
+<script src="../config.js"></script>
+<script>
+{
+const B=Object.assign({name:'Netymedia',web:'https://www.netymedia.com',email:'',phone:'',city:'',logo:'',legalUrl:'',privacyUrl:''},window.DNSALUD_BRAND||{});
+const safeUrl=u=>{u=String(u||'').trim();if(/^https?:\/\/[^\s"'<>]+$/i.test(u))return u;if(/^[a-z0-9._\/-]+$/i.test(u)&&!u.includes('..'))return u;return ''};
+B.web=safeUrl(B.web)||'#';B.legalUrl=safeUrl(B.legalUrl);B.privacyUrl=safeUrl(B.privacyUrl);B.logo=safeUrl(B.logo);
+B.phone=String(B.phone||'').replace(/[^0-9+ ]/g,'').slice(0,20);B.email=/^[^\s@<>"']{1,64}@[a-z0-9.-]{1,190}$/i.test(B.email||'')?B.email:'';
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+for(const a of document.querySelectorAll('[data-brand-link]'))a.href=B.web;
+const L=document.getElementById('byLogo');
+if(L){if(B.logo){const im=new Image();im.src=(/^(https?:)?\//.test(B.logo)?'':'../')+B.logo;im.alt=B.name;L.appendChild(im)}else L.innerHTML='<span class="wm">'+esc(B.name.toLowerCase())+'</span>'}
+for(const e of document.querySelectorAll('[data-brand-name]'))e.textContent=B.name;
+const c=document.getElementById('brandContact');
+const lx=[B.legalUrl&&['Aviso legal',B.legalUrl],B.privacyUrl&&['Política de privacidad',B.privacyUrl]].filter(Boolean);
+for(const e of document.querySelectorAll('.legal-ext'))e.innerHTML=lx.map(([t,u])=>' · <a href="'+esc(u)+'" rel="noopener">'+t+' de '+esc(B.name)+'</a>').join('');
+const ll=document.getElementById('legalLinks');if(ll)ll.innerHTML=lx.length?'Consulta también su '+lx.map(([t,u])=>'<a href="'+esc(u)+'" rel="noopener">'+t.toLowerCase()+'</a>').join(' y ')+'.':'';
+if(c)c.textContent=[B.email&&('Escríbenos a '+B.email),B.phone&&('llámanos al '+B.phone)].filter(Boolean).join(' o ')+(B.email||B.phone?'.':'');
+for(const e of document.querySelectorAll('[data-legal]')){const v=String(B[e.dataset.legal]||'').trim();e.textContent=v||'[completar en config.js]'}
+const t=document.getElementById('toast');
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-copy]');if(!b)return;
+  try{await navigator.clipboard.writeText(b.dataset.copy);t.textContent='Copiado'}catch(_){t.textContent='No se pudo copiar'}
+  t.classList.add('on');setTimeout(()=>t.classList.remove('on'),1600)});
+const f=document.getElementById('qf');
+if(f)f.addEventListener('submit',e=>{e.preventDefault();const v=document.getElementById('qd').value.trim();if(v)location.href='../?d='+encodeURIComponent(v)});
+}
+</script>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</body></html>

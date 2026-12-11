@@ -1,0 +1,78 @@
+/* VOICE: claro y de confianza; pocas palabras, sin presión de venta.
+   IDEA: un formulario de encargo profesional junto a la portada del informe que se recibe.
+   PICTURE: la portada del informe (sello con la nota, pasos y un registro) como objeto en papel.
+   COLOUR and TYPE: blanco, tinta, verde azulado #0b5d63; Libre Caslon para títulos, Inter para texto.
+   LAYOUT: titular y precio a la izquierda, informe a la derecha; formulario en una columna tranquila. */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0d1416);--paper:light-dark(#f6f7f6,#121c1e);--ink:light-dark(#14161a,#e4ebeb);
+--mute:light-dark(#5b6267,#93a2a4);--rule:light-dark(#d9dcdc,#24363a);--teal:light-dark(#0b5d63,#62b9bf);--teal-bg:light-dark(#e3f0f0,#0f2a2d);
+--bad:light-dark(#b3261e,#ff8a80);--badbg:light-dark(#fbe7e5,#311614);--warn:light-dark(#a35c00,#f0b45a);--warnbg:light-dark(#fbf0df,#2c2210)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1140px;margin:0 auto}
+a{color:var(--teal)}
+h1,h2{font-family:"Libre Caslon Text",Georgia,serif;font-weight:400;line-height:1.1;text-wrap:balance;margin:0}
+header.top{background:#0b5d63;color:#fff;padding:14px max(5vw,16px)}
+header.top .wrap{display:flex;align-items:center;gap:10px 20px;justify-content:space-between;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:19px;color:#fff;text-decoration:none}.brand svg{width:30px;height:30px}
+.topnav{display:flex;align-items:center;gap:18px;flex-wrap:wrap;font-size:15px}.topnav a{color:#fff;text-decoration:none;padding:8px 0}
+.by{display:flex;align-items:center;gap:8px}.by img{height:24px;width:auto;display:block}.wm{font:700 17px/1 Inter,sans-serif}
+.hero{background:var(--paper);border-bottom:1px solid var(--rule)}
+.hero-grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,.85fr);gap:clamp(24px,5vw,64px);align-items:center}
+.kicker{font-weight:600;color:var(--teal);margin:0 0 10px;font-size:15px}
+.hero h1{font-size:clamp(32px,4.2vw,48px)}
+.lead{font-size:17px;color:var(--mute);margin:16px 0 20px;max-width:60ch}
+.price{display:flex;align-items:baseline;gap:12px;margin-bottom:14px}.price b{font:400 44px/1 "Libre Caslon Text",serif}.price span{color:var(--mute);font-size:15px}
+.incl{margin:0 0 14px;padding:0;list-style:none}
+.incl li{padding:6px 0 6px 28px;position:relative}
+.incl li::before{content:"";position:absolute;left:2px;top:12px;width:12px;height:7px;border-left:2.5px solid var(--teal);border-bottom:2.5px solid var(--teal);transform:rotate(-45deg)}
+.note{font-size:15px;color:var(--mute)}
+.doc{background:#fff;color:#14161a;border-radius:6px;box-shadow:0 1px 2px rgba(0,0,0,.08),0 18px 40px -12px rgba(11,93,99,.35);transform:rotate(1.5deg);overflow:hidden;max-width:380px;justify-self:center;width:100%}
+.doc-head{background:#0b5d63;color:#fff;padding:16px 20px}.doc-head span{display:block;font-weight:700;font-size:18px}.doc-head small{color:#d8ecec;font-size:12px}
+.doc-body{padding:18px 20px 16px}
+.doc-dom{font-weight:700;font-size:22px;margin-bottom:12px;overflow-wrap:anywhere}
+.doc-row{display:flex;gap:14px;align-items:center;margin-bottom:14px}
+.seal{flex:none;width:58px;height:58px;border-radius:50%;border:5px solid #a35c00;display:grid;place-items:center;font:normal 700 26px/1 Inter,sans-serif;color:#a35c00}
+.doc-row p{margin:0;font-size:13px;color:#5b6267}.doc-row b{display:block;color:#14161a;font-size:15px}
+.doc ol{margin:0 0 12px;padding:0;list-style:none;counter-reset:p}
+.doc li{counter-increment:p;display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:1px solid #e6e8e8;font-size:14px}
+.doc li span::before{content:counter(p) ". ";color:#0b5d63;font-weight:700}
+.doc em{font-style:normal;font-size:12px;font-weight:600;padding:2px 8px;border-radius:99px}
+.doc em.bad{color:#b3261e;background:#fbe7e5}.doc em.warn{color:#a35c00;background:#fbf0df}
+.doc code{display:block;background:#f3f4f4;border:1px solid #d9dcdc;border-radius:6px;padding:8px 10px;font:12px/1.4 ui-monospace,Menlo,Consolas,monospace;overflow-wrap:anywhere}
+.doc-foot{display:block;margin-top:10px;color:#5b6267;font-size:12px}
+.banner{background:var(--teal-bg);border-radius:10px;padding:12px 16px;margin-bottom:20px}.banner.warn{background:var(--warnbg);color:var(--warn)}
+.form{max-width:820px}
+.fs{border-top:2px solid var(--ink);padding:22px 0 30px}
+.fs h2{font-size:clamp(24px,2.6vw,30px);display:flex;align-items:center;gap:12px;margin-bottom:8px}
+.fs h2 span{font:700 15px/1 Inter,sans-serif;background:#0b5d63;color:#fff;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;flex:none}
+.hint{color:var(--mute);font-size:15px;margin:4px 0 16px}.hint.small{font-size:14px}.warnhint{color:var(--teal);font-weight:500}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 20px}.span2{grid-column:1/-1}
+.field{margin:0 0 16px;border:0;padding:0}
+label,legend{display:block;font-weight:600;font-size:15px;margin-bottom:6px;padding:0}
+label small,legend small{font-weight:400;color:var(--mute)}
+input,select,textarea{width:100%;font:16px Inter,sans-serif;color:var(--ink);background:var(--bg);border:1.5px solid var(--rule);border-radius:10px;padding:0 14px;min-height:48px}
+textarea{padding:12px 14px;resize:vertical}
+input:disabled{background:var(--paper);color:var(--mute)}
+input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible,a:focus-visible,.choices input:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+.invalid input,.invalid select,.invalid textarea{border-color:var(--bad)}
+.choices{display:flex;flex-wrap:wrap;gap:8px 18px}
+.choices label,.check{font-weight:400;display:flex;align-items:flex-start;gap:10px;min-height:44px;padding:10px 0;margin:0;cursor:pointer}
+.choices input,.check input{width:20px;height:20px;min-height:0;flex:none;margin:2px 0 0;accent-color:#0b5d63}
+.sub{font-weight:500;margin-top:8px}
+.err{color:var(--bad);font-size:14px;margin:4px 0 0;min-height:0}.err:empty{display:none}
+.err.general{font-size:15px;font-weight:500;margin-top:12px}
+.hp{position:absolute;left:-10000px;width:1px;height:1px;overflow:hidden}
+.total{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;background:var(--paper);border:1px solid var(--rule);border-radius:12px;padding:16px 18px;margin:18px 0 10px}
+.total span{display:block;color:var(--mute);font-size:14px}.total b{font:400 32px/1.1 "Libre Caslon Text",serif}.total small{display:block;color:var(--mute);font-size:13px}
+button{font:600 17px Inter,sans-serif;min-height:54px;padding:0 28px;border-radius:10px;border:0;background:#0b5d63;color:#fff;cursor:pointer}
+button:disabled{opacity:.55;cursor:not-allowed}
+footer{border-top:1px solid var(--rule);color:var(--mute);font-size:14px}
+.hidden{display:none!important}
+@media(max-width:820px){.hero-grid{grid-template-columns:minmax(0,1fr)}.doc{max-width:340px;transform:none}}
+@media(max-width:600px){.grid2{grid-template-columns:minmax(0,1fr)}.total button{width:100%}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
+
+.check>span{flex:1}
